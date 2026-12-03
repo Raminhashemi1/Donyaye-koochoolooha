@@ -34,6 +34,9 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> filePathCallback;
     private TextToSpeech textToSpeech;
     private volatile boolean ttsReady = false;
+    private volatile boolean ttsFailed = false;
+    private String pendingSpeech;
+    private String pendingLanguage;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -62,7 +65,18 @@ public class MainActivity extends Activity {
 
         textToSpeech = new TextToSpeech(this, status -> {
             ttsReady = status == TextToSpeech.SUCCESS;
-            if (ttsReady) textToSpeech.setLanguage(Locale.forLanguageTag("fa-IR"));
+            ttsFailed = !ttsReady;
+            if (ttsReady) {
+                String queuedText;
+                String queuedLanguage;
+                synchronized (AppBridge.class) {
+                    queuedText = pendingSpeech;
+                    queuedLanguage = pendingLanguage;
+                    pendingSpeech = null;
+                    pendingLanguage = null;
+                }
+                if (queuedText != null) speakNative(queuedText, queuedLanguage);
+            }
         });
 
         webView.addJavascriptInterface(new AppBridge(), "AndroidBridge");
@@ -145,6 +159,7 @@ public class MainActivity extends Activity {
             textToSpeech.shutdown();
             textToSpeech = null;
             ttsReady = false;
+            ttsFailed = true;
         }
         if (webView != null) {
             webView.removeJavascriptInterface("AndroidBridge");
@@ -158,30 +173,44 @@ public class MainActivity extends Activity {
     public final class AppBridge {
         @JavascriptInterface
         public boolean speakText(String text, String languageTag) {
-            if (!ttsReady || textToSpeech == null || text == null || text.trim().isEmpty()) return false;
-            runOnUiThread(() -> {
-                try {
-                    Locale locale = Locale.forLanguageTag(languageTag == null ? "fa-IR" : languageTag);
-                    int availability = textToSpeech.setLanguage(locale);
-                    if (availability == TextToSpeech.LANG_MISSING_DATA || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
-                        Toast.makeText(MainActivity.this, "صدای این زبان روی دستگاه نصب نیست.", Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                        textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "little-world-voice");
-                    } else {
-                        //noinspection deprecation
-                        textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null);
-                    }
-                } catch (Exception error) {
-                    Toast.makeText(MainActivity.this, "پخش صدا انجام نشد.", Toast.LENGTH_SHORT).show();
+            if (text == null || text.trim().isEmpty() || ttsFailed) return false;
+            String language = languageTag == null ? "fa-IR" : languageTag;
+            if (!ttsReady || textToSpeech == null) {
+                synchronized (AppBridge.class) {
+                    pendingSpeech = text;
+                    pendingLanguage = language;
                 }
-            });
+                return true;
+            }
+            speakNative(text, language);
             return true;
         }
 
         @JavascriptInterface
+        public String getSpeechStatus() {
+            if (ttsReady && textToSpeech != null) return "ready";
+            return ttsFailed ? "unavailable" : "initializing";
+        }
+
+        @JavascriptInterface
+        public void requestInstallTtsData() {
+            runOnUiThread(() -> {
+                try {
+                    Intent install = new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA);
+                    if (install.resolveActivity(getPackageManager()) != null) startActivity(install);
+                    else Toast.makeText(MainActivity.this, "تنظیمات نصب صدای گفتار در این دستگاه پیدا نشد.", Toast.LENGTH_LONG).show();
+                } catch (Exception error) {
+                    Toast.makeText(MainActivity.this, "باز کردن نصب صدای گفتار ممکن نشد.", Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void stopSpeaking() {
+            synchronized (AppBridge.class) {
+                pendingSpeech = null;
+                pendingLanguage = null;
+            }
             runOnUiThread(() -> { if (textToSpeech != null) textToSpeech.stop(); });
         }
 
@@ -207,6 +236,34 @@ public class MainActivity extends Activity {
         public void shareJson(String json, String filename) {
             runOnUiThread(() -> shareBackup(json, filename));
         }
+    }
+
+    private void speakNative(String text, String languageTag) {
+        runOnUiThread(() -> {
+            if (textToSpeech == null || !ttsReady || isFinishing()) return;
+            try {
+                Locale locale = Locale.forLanguageTag(languageTag == null ? "fa-IR" : languageTag);
+                int availability = textToSpeech.setLanguage(locale);
+                if (availability == TextToSpeech.LANG_MISSING_DATA || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    Toast.makeText(MainActivity.this,
+                            "صدای " + locale.getDisplayLanguage(new Locale("fa")) + " نصب نیست. از دکمه بررسی صدا، نصب داده گفتار را انجام دهید.",
+                            Toast.LENGTH_LONG).show();
+                    return;
+                }
+                int result;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    result = textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "little-world-voice");
+                } else {
+                    //noinspection deprecation
+                    result = textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null);
+                }
+                if (result == TextToSpeech.ERROR) {
+                    Toast.makeText(MainActivity.this, "موتور گفتار نتوانست صدا را پخش کند.", Toast.LENGTH_LONG).show();
+                }
+            } catch (Exception error) {
+                Toast.makeText(MainActivity.this, "پخش صدا انجام نشد.", Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     private void shareBackup(String json, String filename) {
