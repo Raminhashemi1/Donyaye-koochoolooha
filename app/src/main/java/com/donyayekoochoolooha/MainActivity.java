@@ -66,6 +66,7 @@ public class MainActivity extends Activity {
         textToSpeech = new TextToSpeech(this, status -> {
             ttsReady = status == TextToSpeech.SUCCESS;
             ttsFailed = !ttsReady;
+            android.util.Log.i("LittleWorldTTS", "AvaCore init status=" + status);
             if (ttsReady) {
                 String queuedText;
                 String queuedLanguage;
@@ -77,7 +78,7 @@ public class MainActivity extends Activity {
                 }
                 if (queuedText != null) speakNative(queuedText, queuedLanguage);
             }
-        });
+        }, "com.github.opscalehub.avacore");
 
         webView.addJavascriptInterface(new AppBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient() {
@@ -244,6 +245,7 @@ public class MainActivity extends Activity {
             try {
                 Locale locale = Locale.forLanguageTag(languageTag == null ? "fa-IR" : languageTag);
                 int availability = textToSpeech.setLanguage(locale);
+                android.util.Log.i("LittleWorldTTS", "AvaCore setLanguage(" + locale + ")=" + availability);
                 if (availability == TextToSpeech.LANG_MISSING_DATA || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
                     Toast.makeText(MainActivity.this,
                             "صدای " + locale.getDisplayLanguage(new Locale("fa")) + " نصب نیست. از دکمه بررسی صدا، نصب داده گفتار را انجام دهید.",
