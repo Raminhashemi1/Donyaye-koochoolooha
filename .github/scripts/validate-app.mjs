@@ -1,0 +1,68 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+const root = process.cwd();
+const assets = path.join(root, 'app/src/main/assets');
+const html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8');
+const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
+if (inlineScripts.length < 2) throw new Error('Expected application and PWA scripts.');
+for (const script of inlineScripts) new Function(script);
+const nav = (html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/i) || [])[1] || '';
+const tabs = [...nav.matchAll(/onclick="show\('([^']+)'\)"/g)].map(match => match[1]);
+const expectedTabs = ['mission','feelings','learn','stories','opposites','grow','hygiene','songs','print','teacher','science','math','language','movement','social','safety','art','growth','games','sources','privacy'];
+const missingTabs = expectedTabs.filter(tab => !tabs.includes(tab));
+if (missingTabs.length) throw new Error('Missing tabs: ' + missingTabs.join(', '));
+for (const symbol of ['ageNames','ageWays','indices','currentModule','cleanName','printDocument','clearLocalData']) {
+  if (!html.includes(symbol)) throw new Error('Missing symbol: ' + symbol);
+}
+if (/\bsaveProfile\(\);/.test(html)) throw new Error('Profile is overwritten during startup.');
+if (!/restoreProfile\(\);\s*show\('learn'\)/.test(html)) throw new Error('Profile restore or initial view is missing.');
+if (html.includes('window.print()')) throw new Error('Use the native-aware printDocument bridge.');
+const webManifest = JSON.parse(fs.readFileSync(path.join(assets, 'manifest.webmanifest'), 'utf8'));
+for (const icon of webManifest.icons || []) {
+  const iconPath = path.join(assets, icon.src.replace(/^\.\//, ''));
+  if (!fs.existsSync(iconPath)) throw new Error('Missing icon: ' + icon.src);
+}
+const serviceWorker = fs.readFileSync(path.join(assets, 'sw.js'), 'utf8');
+new Function(serviceWorker);
+const androidManifest = fs.readFileSync(path.join(root, 'app/src/main/AndroidManifest.xml'), 'utf8');
+const activity = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/MainActivity.java'), 'utf8');
+for (const marker of ['.MainActivity', 'FileProvider', '@xml/file_paths']) if (!androidManifest.includes(marker)) throw new Error('Android manifest missing: ' + marker);
+for (const marker of ['AndroidBridge', 'createPrintDocumentAdapter', 'onShowFileChooser', 'shareJson']) if (!activity.includes(marker)) throw new Error('Android activity missing: ' + marker);
+const elementMap = new Map();
+function element(id) {
+  if (!elementMap.has(id)) elementMap.set(id, {
+    id, value: id === 'age' || id === 'growthDomain' ? '0' : id === 'growthLevel' ? '1' : '',
+    selectedOptions: [{ text: '۱ تا ۲ سال' }], innerHTML: '', textContent: '', hidden: false,
+    className: '', style: {}, files: [],
+    classList: { add() {}, remove() {}, contains() { return false; } },
+    addEventListener() {}, removeEventListener() {}, appendChild() {}, remove() {}, click() {},
+    setAttribute() {}, getAttribute() { return null; }
+  });
+  return elementMap.get(id);
+}
+const storageData = new Map();
+const localStorage = {
+  getItem(key) { return storageData.has(key) ? storageData.get(key) : null; },
+  setItem(key, value) { storageData.set(key, String(value)); },
+  removeItem(key) { storageData.delete(key); },
+  key(index) { return [...storageData.keys()][index] ?? null; },
+  get length() { return storageData.size; }
+};
+const sandbox = {
+  document: { getElementById: element, createElement: tag => element('created-' + tag), body: element('body') },
+  localStorage, navigator: {}, location: { protocol: 'file:' }, alert() {}, confirm() { return false; },
+  setTimeout() {}, Blob: class Blob {}, URL: { createObjectURL() { return 'blob:mock'; }, revokeObjectURL() {} },
+  FileReader: class FileReader {}, addEventListener() {}, print() {}, console
+};
+sandbox.window = sandbox;
+vm.createContext(sandbox);
+vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
+for (let age = 0; age < 5; age++) {
+  vm.runInContext('age = ' + age + '; $("age").selectedOptions = [{text: ageNames[' + age + ']}];', sandbox);
+  for (const tab of expectedTabs) {
+    vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
+    if (!element('panel').innerHTML) throw new Error('Empty panel for tab ' + tab + ' at age band ' + age);
+  }
+}
+console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
