@@ -18,6 +18,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.speech.tts.TextToSpeech;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
@@ -25,11 +26,14 @@ import androidx.core.content.FileProvider;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 
 public class MainActivity extends Activity {
     private static final int FILE_PICKER_REQUEST = 2011;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    private TextToSpeech textToSpeech;
+    private volatile boolean ttsReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -55,6 +59,11 @@ public class MainActivity extends Activity {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         }
+
+        textToSpeech = new TextToSpeech(this, status -> {
+            ttsReady = status == TextToSpeech.SUCCESS;
+            if (ttsReady) textToSpeech.setLanguage(Locale.forLanguageTag("fa-IR"));
+        });
 
         webView.addJavascriptInterface(new AppBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient() {
@@ -131,6 +140,12 @@ public class MainActivity extends Activity {
             filePathCallback.onReceiveValue(null);
             filePathCallback = null;
         }
+        if (textToSpeech != null) {
+            textToSpeech.stop();
+            textToSpeech.shutdown();
+            textToSpeech = null;
+            ttsReady = false;
+        }
         if (webView != null) {
             webView.removeJavascriptInterface("AndroidBridge");
             webView.stopLoading();
@@ -141,6 +156,35 @@ public class MainActivity extends Activity {
     }
 
     public final class AppBridge {
+        @JavascriptInterface
+        public boolean speakText(String text, String languageTag) {
+            if (!ttsReady || textToSpeech == null || text == null || text.trim().isEmpty()) return false;
+            runOnUiThread(() -> {
+                try {
+                    Locale locale = Locale.forLanguageTag(languageTag == null ? "fa-IR" : languageTag);
+                    int availability = textToSpeech.setLanguage(locale);
+                    if (availability == TextToSpeech.LANG_MISSING_DATA || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
+                        Toast.makeText(MainActivity.this, "صدای این زبان روی دستگاه نصب نیست.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                        textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null, "little-world-voice");
+                    } else {
+                        //noinspection deprecation
+                        textToSpeech.speak(text, TextToSpeech.QUEUE_FLUSH, null);
+                    }
+                } catch (Exception error) {
+                    Toast.makeText(MainActivity.this, "پخش صدا انجام نشد.", Toast.LENGTH_SHORT).show();
+                }
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking() {
+            runOnUiThread(() -> { if (textToSpeech != null) textToSpeech.stop(); });
+        }
+
         @JavascriptInterface
         public void printPage() {
             runOnUiThread(() -> {
