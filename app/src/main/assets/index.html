@@ -22,7 +22,7 @@ label{font-weight:bold;font-size:.95rem}input,select{width:100%;font:inherit;bor
 <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body><main>
-<header><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.1.0</p></header>
+<header><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.2.2</p></header>
 <section class="noPrint" id="deviceTools" style="text-align:center">
  <div><b>آماده‌سازی روی گوشی</b></div>
  <button id="installApp" class="primary" type="button" hidden>📲 نصب دنیای کوچولوها</button>
@@ -533,11 +533,25 @@ window.addEventListener('appinstalled',()=>{
 });
 window.checkVoices=function(){
  const status=document.getElementById('voiceStatus');
- if(!('speechSynthesis' in window)){status.textContent='مرورگر این دستگاه قابلیت گفتار را پشتیبانی نمی‌کند.';return;}
+ if(window.AndroidBridge&&typeof window.AndroidBridge.getSpeechStatus==='function'){
+  let nativeStatus='unavailable';
+  try{nativeStatus=window.AndroidBridge.getSpeechStatus();}catch(e){}
+  if(nativeStatus==='ready'){status.textContent='موتور گفتار اندروید آماده است. دکمه‌های شنیدن فارسی و English را در درس‌ها امتحان کنید.';return;}
+  if(nativeStatus==='initializing'){status.textContent='موتور گفتار اندروید هنوز در حال آماده‌شدن است؛ چند لحظه دیگر دوباره بررسی کنید.';return;}
+  status.textContent='موتور گفتار اندروید در دسترس نیست. دکمه نصب صدای زبان‌ها را بزنید و موتور گفتار دستگاه را فعال کنید.';return;
+ }
+ if(!('speechSynthesis' in window)){status.textContent='اتصال برنامه اندروید پیدا نشد و گفتار مرورگر هم در دسترس نیست. احتمالاً نسخه قدیمی برنامه نصب شده است.';return;}
  const voices=speechSynthesis.getVoices();
- if(!voices.length){status.textContent='فهرست صدا هنوز آماده نیست؛ چند لحظه بعد دوباره بررسی کنید.';speechSynthesis.addEventListener('voiceschanged',()=>{const v=speechSynthesis.getVoices();status.textContent='صداهای فارسی: '+v.filter(x=>x.lang.toLowerCase().startsWith('fa')).length+' · صداهای انگلیسی: '+v.filter(x=>x.lang.toLowerCase().startsWith('en')).length;},{once:true});return;}
  status.textContent='صداهای فارسی: '+voices.filter(x=>x.lang.toLowerCase().startsWith('fa')).length+' · صداهای انگلیسی: '+voices.filter(x=>x.lang.toLowerCase().startsWith('en')).length;
 };
+function installVoiceData(){
+ if(window.AndroidBridge&&typeof window.AndroidBridge.requestInstallTtsData==='function'){
+  window.AndroidBridge.requestInstallTtsData();
+  document.getElementById('voiceStatus').textContent='تنظیمات نصب داده گفتار باز می‌شود؛ صدای فارسی و انگلیسی را نصب کنید.';
+  return;
+ }
+ document.getElementById('voiceStatus').textContent='اتصال اندروید پیدا نشد؛ نسخه جدید APK را نصب کنید.';
+}
 if ('serviceWorker' in navigator && location.protocol!=='file:') {
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 }
