@@ -202,6 +202,7 @@ public class MainActivity extends Activity {
                 pendingSpeech = text;
                 pendingLanguage = language;
             }
+            reportSpeechState("queued");
             ensureTtsInitialized();
             if (ttsReady) flushPendingSpeech();
             return true;
