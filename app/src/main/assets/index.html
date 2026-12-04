@@ -903,9 +903,9 @@ window.checkVoices=function(){
  if(window.AndroidBridge&&typeof window.AndroidBridge.getSpeechStatus==='function'){
   let nativeStatus='unavailable';
   try{nativeStatus=window.AndroidBridge.getSpeechStatus();}catch(e){}
-  if(nativeStatus==='ready'){status.textContent='موتور گفتار اندروید آماده است. دکمه‌های شنیدن فارسی و English را در درس‌ها امتحان کنید.';return;}
+  if(nativeStatus==='ready'){status.textContent='موتور گفتار آفلاین TinyAva آماده است. دکمه‌های شنیدن فارسی و English را در درس‌ها امتحان کنید.';return;}
   if(nativeStatus==='initializing'){status.textContent='موتور گفتار اندروید هنوز در حال آماده‌شدن است؛ چند لحظه دیگر دوباره بررسی کنید.';return;}
-  status.textContent='موتور گفتار اندروید در دسترس نیست. دکمه نصب صدای زبان‌ها را بزنید و موتور گفتار دستگاه را فعال کنید.';return;
+  status.textContent='موتور گفتار آفلاین داخلی در دسترس نیست. برنامه را ببندید و دوباره باز کنید؛ اگر مشکل ادامه داشت، وضعیت را گزارش کنید.';return;
  }
  if(!('speechSynthesis' in window)){status.textContent='اتصال برنامه اندروید پیدا نشد و گفتار مرورگر هم در دسترس نیست. احتمالاً نسخه قدیمی برنامه نصب شده است.';return;}
  const voices=speechSynthesis.getVoices();
