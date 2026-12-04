@@ -34,6 +34,8 @@ for (const marker of ['.MainActivity', 'FileProvider', '@xml/file_paths']) if (!
 if (/android\.permission\.INTERNET/.test(androidManifest)) throw new Error('The Android app must not request internet access for child data or offline speech.');
 if (activity.includes('ACTION_INSTALL_TTS_DATA') || activity.includes('requestInstallTtsData')) throw new Error('Bundled speech must not require external TTS data installation.');
 if (activity.includes('AvaCore')) throw new Error('Obsolete AvaCore dependency wording remains in the Android bridge.');
+if (activity.includes('englishToSpeech') || activity.includes('englishTtsReady')) throw new Error('The activity must use one bilingual TTS instance.');
+if (activity.includes('new TextToSpeech(this') || !activity.includes('ensureTtsInitialized()')) throw new Error('TTS must be initialized lazily after an explicit speech request, not during cold start.');
 for (const marker of ['AndroidBridge', 'createPrintDocumentAdapter', 'onShowFileChooser', 'shareJson']) if (!activity.includes(marker)) throw new Error('Android activity missing: ' + marker);
 const appGradle = fs.readFileSync(path.join(root, 'app/build.gradle'), 'utf8');
 for (const marker of ['downloadTinyAvaAssets', 'tiny-ava-v2.onnx', 'g2p_encoder.onnx', 'g2p_decoder.onnx', 'lexicon_en.tsv', 'onnxruntime-android']) {
