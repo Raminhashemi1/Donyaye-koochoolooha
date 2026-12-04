@@ -42,6 +42,12 @@ if (!activity.includes('params.getAcceptTypes()') || activity.includes('picker.s
 if (!html.includes("arr=arr.filter((item,index)=>index%5===age)")) throw new Error('Stories must be separated into distinct age-band pools.');
 if (!html.includes('window.alphabetIndex') || !html.includes('حرف بعدی →') || !html.includes("item[2].slice(0,visibleExamples)")) throw new Error('Alphabet lesson must show one letter at a time with age-adjusted examples.');
 if (!speechService.includes('Do not load the three ONNX sessions') || !speechService.includes('Log.e("TinyAvaTtsService", "Offline synthesis failed')) throw new Error('Offline speech must lazy-load models and report synthesis failures.');
+for (const hook of ['onLoadLanguage', 'onLoadVoice']) {
+  const match = speechService.match(new RegExp('override fun ' + hook + '[\\s\\S]*?\\n    }'));
+  if (!match || match[0].includes('ensureLoaded') || match[0].includes('Thread {')) {
+    throw new Error('TinyAva must not initialize ONNX sessions during ' + hook + '; load only on first synthesis.');
+  }
+}
 const appGradle = fs.readFileSync(path.join(root, 'app/build.gradle'), 'utf8');
 for (const marker of ['downloadTinyAvaAssets', 'tiny-ava-v2.onnx', 'g2p_encoder.onnx', 'g2p_decoder.onnx', 'lexicon_en.tsv', 'onnxruntime-android']) {
   if (!appGradle.includes(marker)) throw new Error('Offline speech build configuration missing: ' + marker);
