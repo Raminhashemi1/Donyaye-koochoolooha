@@ -200,6 +200,16 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setSpeechAgeBand(int ageBand) {
+            try {
+                ((com.donyayekoochoolooha.tts.TinyAvaApp) getApplication())
+                        .setSpeechAgeBand(ageBand);
+            } catch (Exception error) {
+                android.util.Log.w("LittleWorldTTS", "Cannot update speech age band", error);
+            }
+        }
+
+        @JavascriptInterface
         public void setSpeechRate(float rate) {
             float safeRate = Math.max(0.65f, Math.min(1.15f, rate));
             runOnUiThread(() -> {
