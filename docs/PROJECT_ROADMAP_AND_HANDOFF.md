@@ -270,3 +270,11 @@ For every matrix entry, run install, cold start, relaunch, navigation across all
 - CI regression checks now cover persistable image URI permissions, MIME metadata fallback, native utterance progress callbacks, distinct age-band story pools, and story rendering length.
 - Commits: ce1f53c (native picker/speech callbacks), 4d82e2d (photo MIME fallback and speech UI), dd5e8ae (regression checks), b0a8ef5 (generic binary MIME handling).
 - Current workflow status must be checked before treating the APK as build-verified. No physical-device photo or airplane-mode audio test has been performed by this repository update.
+
+
+## Interactive life-cycle module — 2026-12-04
+- Replaced the single-stage life-cycle display with a circular interactive wheel. Each module opens at its first stage; next/previous controls rotate the ring with a transition, direct stage selection is available on the ring and in the stage list, and navigation wraps around at the end.
+- Added sunflower, cherry tree, and ladybug life cycles alongside the existing plant, butterfly, frog, and chicken cycles. The center card presents the selected stage in Persian and English, with age-adjusted activity guidance for all five age bands.
+- Added CI coverage for first-stage entry, next/previous movement, wraparound, age guidance, and all seven cycle options.
+- Implementation commit: b5f4a6a (cycle data syntax fix after initial layout commit d61ae70); CI coverage commit: 5959e6c.
+- The APK build and artifact verification for the final commit must complete before calling this release-ready; physical-device visual testing remains outstanding.
