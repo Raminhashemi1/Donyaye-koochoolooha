@@ -50,7 +50,6 @@ for (const marker of ['.tts.TinyAvaApp', '.tts.TinyAvaTtsService', 'android.perm
 }
 const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaTtsService.kt'), 'utf8');
 const speechApp = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaApp.kt'), 'utf8');
-const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaTtsService.kt'), 'utf8');
 const speechNormalizer = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/engine/PersianTextNormalizer.kt'), 'utf8');
 for (const marker of ['TextToSpeechService', 'parisaVoice', 'manaVoice', 'mayaVoice', 'synthesizeSentence',
   'ageBandPauseMs', 'agePitchRange', 'streamAgeAdjustedPause']) {
