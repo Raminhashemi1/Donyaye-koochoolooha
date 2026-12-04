@@ -265,10 +265,10 @@ const poemStructure = vm.runInContext(`songsByAge.flat().every(poem =>
 if (!poemStructure) throw new Error('Every poem needs a title, at least two parallel Persian/English lines, and either valid Persian-script phonetics or no phonetics.');
 const poemRenderSmoke = vm.runInContext(`(() => {
   age = 0;
-  indices.songs = 0;
+  songIndex = 0;
   show('songs');
   const first = $('panel').innerHTML;
-  indices.songs = songsByAge[0].length - 1;
+  songIndex = songsByAge[0].length - 1;
   show('songs');
   const last = $('panel').innerHTML;
   return { first, last, count: songsByAge[0].length };
