@@ -706,7 +706,7 @@ window.removeCurrentChild=function(){const p=activeProfile();if(!p)return;if(!co
 function saveProfile(){const nm=cleanName($('nm').value,'دوست کوچولو'),en=cleanName($('eng').value,'little friend'),a=Math.max(0,Math.min(4,Number($('age').value)||0));if(!nm||nm==='دوست کوچولو'){alert('نام فرزند را وارد کنید.');return;}let p=activeProfile();if(p){p.child=nm;p.childEn=en;p.age=a;}else{p={id:'child-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),child:nm,childEn:en,age:a,photo:''};familyProfiles.push(p);activeChildId=p.id;}child=nm;childEn=en;age=a;if(!familyWrite())return;$('hello').textContent='سلام '+child+' جان! خوش آمدی 🌈';$('ageNote').textContent='گروه سنی: '+ageNames[age]+' — '+ageNotes[age];cardIndex=0;growIndex=0;songIndex=0;Object.keys(indices).forEach(k=>indices[k]=0);renderFamilyHome();show('learn');}
 
 </script><script>
-familyRead();restoreProfile();if(activeProfile()){switchChildProfile(activeChildId)}else renderFamilyHome();loadAppSettings();show('learn');initialPageLoad=false;
+familyRead();restoreProfile();loadAppSettings();show('learn');if(activeProfile()){switchChildProfile(activeChildId)}else renderFamilyHome();initialPageLoad=false;
 let deferredInstallPrompt=null;
 const installButton=document.getElementById('installApp');
 const installHelp=document.getElementById('installHelp');
