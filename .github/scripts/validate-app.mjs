@@ -142,7 +142,7 @@ for (const tab of ['mission', 'feelings', 'teacher']) {
 const additionalCounts = vm.runInContext(`({
   hygiene: expanded.hygiene.length,
   opposites: oppositesBank.length,
-  feelings: window._feelingsItemCount || 0,
+  feelings: expanded.feelings.length,
   missions: window._missionCount || 0,
   teacherPlans: window._teacherPlanCount || 0
 })`, sandbox);
