@@ -86,6 +86,16 @@ if (jalaliDateRoundTrip !== '2026-12-04' || jalaliMonthRoundTrip !== '2026-12' |
 for (const marker of ['growthDateFa','growthPeriodFa','periodAFa','periodBFa','quarterEndFa']) {
   if (!html.includes(marker)) throw new Error('Persian growth date input missing: ' + marker);
 }
+element('growthDateFa').value = '۱۴۰۵/۰۹/۱۳';
+vm.runInContext("syncJalaliInput('growthDateFa','growthDate',true)", sandbox);
+if (element('growthDate').value !== '2026-12-04' || element('growthPeriod').value !== '2026-12' || element('growthPeriodFa').value !== '۱۴۰۵/۰۹') {
+  throw new Error('Persian date selection did not synchronize the saved observation period.');
+}
+element('growthPeriodFa').value = '۱۴۰۵/۰۸';
+vm.runInContext("syncJalaliInput('growthPeriodFa','growthPeriod',false)", sandbox);
+if (element('growthPeriod').value !== '2026-11' || !/^2026-11-/.test(element('growthDate').value) || element('growthDateFa').value !== '۱۴۰۵/۰۸/۱۵') {
+  throw new Error('Persian month selection did not synchronize its representative observation date.');
+}
 vm.runInContext("show('alphabet')", sandbox, { timeout: 3000 });
 let alphabetMarkup = element('panel').innerHTML;
 if ((alphabetMarkup.match(/class="card alphabet-card"/g) || []).length !== 33) throw new Error('Persian alphabet must render 33 teaching cards (including the separate آ lesson).');
