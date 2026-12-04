@@ -276,9 +276,9 @@ const poemRenderSmoke = vm.runInContext(`(() => {
 const poemRenderChecks = {
   firstHasTitle: poemRenderSmoke.first.includes(String(vm.runInContext('expanded.songs[0][1]', sandbox))),
   firstHasSpeechControl: poemRenderSmoke.first.includes('onclick="speak('),
-  lastHasTitle: poemRenderSmoke.last.includes(String(vm.runInContext('expanded.songs[expanded.songs.length - 1][1]', sandbox))),
-  lastHasNext: poemRenderSmoke.last.includes('مورد بعدی'),
-  renderedCountCoversSource: poemRenderSmoke.count >= contentArrays.sourceSongs,
+  lastHasTitle: poemRenderSmoke.last.includes(String(vm.runInContext('expanded.songs[songsByAge[0].length - 1][1]', sandbox))),
+  lastHasNext: poemRenderSmoke.last.includes('شعر بعدی'),
+  renderedCountMatchesAge: poemRenderSmoke.count === vm.runInContext('songsByAge[0].length', sandbox),
   count: poemRenderSmoke.count,
   sourceCount: contentArrays.sourceSongs
 };
