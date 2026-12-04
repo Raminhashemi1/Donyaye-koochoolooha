@@ -76,7 +76,7 @@ sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
 const inventory = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, items.length]))`, sandbox);
-const requiredLearningModules = ['science','math','language','movement','social','safety','art'];
+const requiredLearningModules = ['science','math','language','movement','social','safety','art','hygiene'];
 const shortModules = requiredLearningModules.filter(key => (inventory[key] || 0) < 40);
 if (shortModules.length) {
   const report = shortModules.map(key => key + ': ' + (inventory[key] || 0) + '/40').join(', ');
@@ -92,4 +92,15 @@ for (let age = 0; age < 5; age++) {
     if (!element('panel').innerHTML) throw new Error('Empty panel for tab ' + tab + ' at age band ' + age);
   }
 }
+const learningVocabCounts = vm.runInContext('lessons.map(group => group.length)', sandbox);
+if (learningVocabCounts.some(count => count < 40)) throw new Error('Vocabulary module release gate: every age band needs at least 40 items; found ' + learningVocabCounts.join(', ') + '.');
+const additionalCounts = {
+  hygiene: inventory.hygiene || 0,
+  opposites: vm.runInContext('oppositesBank.length', sandbox),
+  feelings: sandbox._feelingsItemCount || 0,
+  missions: sandbox._missionCount || 0,
+  teacherPlans: sandbox._teacherPlanCount || 0
+};
+const shortAdditional = Object.entries(additionalCounts).filter(([, count]) => count < 40);
+if (shortAdditional.length) throw new Error('Core module 40-item release gate: ' + shortAdditional.map(([name, count]) => name + ': ' + count + '/40').join(', '));
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
