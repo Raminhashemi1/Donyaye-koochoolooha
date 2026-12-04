@@ -190,13 +190,18 @@ for (let age = 0; age < 5; age++) {
 const contentArrays = vm.runInContext(`({
   stories: expanded.stories.length,
   uniqueStories: new Set(expanded.stories.map(item => JSON.stringify(item))).size,
+  uniqueStoryBodies: new Set(expanded.stories.map(item => String(item[4] || '').replace(/[\\s،؛,.!?]/g, '').toLocaleLowerCase() + '|' + String(item[5] || '').replace(/[\\s,.;!?]/g, '').toLocaleLowerCase())).size,
   sourceSongs: songsByAge.reduce((sum, group) => sum + group.length, 0),
   renderedSongs: (expanded.songs || []).length,
   uniqueSongTitles: new Set((expanded.songs || []).map(item => String(item[1] || '').trim().toLocaleLowerCase())).size,
   uniqueSongBodies: new Set((expanded.songs || []).map(item => String(item[4] || '').replace(/[\\s،؛,.!?]/g, '').toLocaleLowerCase())).size,
   ageBandSongCounts: songsByAge.map(group => group.length)
 })`, sandbox);
-if (contentArrays.stories < 40 || contentArrays.uniqueStories < 40) throw new Error('Story release gate: at least 40 distinct stories required; found ' + contentArrays.stories + ' total / ' + contentArrays.uniqueStories + ' unique.');
+if (contentArrays.stories < 40 || contentArrays.uniqueStories < 40 || contentArrays.uniqueStoryBodies < 40) throw new Error('Story release gate: at least 40 distinct stories with unique bilingual narratives required; found ' + contentArrays.stories + ' total / ' + contentArrays.uniqueStories + ' unique records / ' + contentArrays.uniqueStoryBodies + ' unique bilingual narratives.');
+const storyStructure = vm.runInContext(`expanded.stories.every(item => Array.isArray(item) && item.length >= 8 &&
+  String(item[1] || '').trim() && String(item[4] || '').trim() && String(item[5] || '').trim() &&
+  String(item[6] || '').trim() && String(item[7] || '').trim())`, sandbox);
+if (!storyStructure) throw new Error('Every story must include a title, Persian and English narrative, practical activity, and worksheet idea.');
 if (contentArrays.sourceSongs < 40 || contentArrays.renderedSongs < contentArrays.sourceSongs ||
     contentArrays.renderedSongs < 40 || contentArrays.uniqueSongTitles < 40 || contentArrays.uniqueSongBodies < 40) {
   throw new Error('Visible song/poem release gate: source and rendered banks each need 40 distinct entries; found source=' +
