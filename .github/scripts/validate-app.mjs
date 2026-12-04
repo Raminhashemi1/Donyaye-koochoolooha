@@ -39,6 +39,9 @@ if (activity.includes('englishToSpeech') || activity.includes('englishTtsReady')
 if (activity.includes('new TextToSpeech(this') || !activity.includes('ensureTtsInitialized()')) throw new Error('TTS must be initialized lazily after an explicit speech request, not during cold start.');
 for (const marker of ['AndroidBridge', 'createPrintDocumentAdapter', 'onShowFileChooser', 'shareJson']) if (!activity.includes(marker)) throw new Error('Android activity missing: ' + marker);
 if (!activity.includes('params.getAcceptTypes()') || activity.includes('picker.setType("application/json")')) throw new Error('Android file picker must honor WebView image/document MIME types, not force JSON.');
+if (!activity.includes('FLAG_GRANT_PERSISTABLE_URI_PERMISSION') || !activity.includes('takePersistableUriPermission') || !activity.includes('EXTRA_LOCAL_ONLY')) throw new Error('Android image picker must retain read access to selected local image/document URIs.');
+if (!activity.includes('UtteranceProgressListener') || !activity.includes('reportSpeechState("started")') || !activity.includes('reportSpeechState("synthesis_error")')) throw new Error('Native speech must report actual playback start and synthesis failures.');
+if (!html.includes('extensionLooksImage') || !html.includes('declaredImage')) throw new Error('Family photo import must tolerate Android providers that omit image MIME metadata.');
 if (!html.includes("arr=arr.filter((item,index)=>index%5===age)")) throw new Error('Stories must be separated into distinct age-band pools.');
 if (!html.includes('window.alphabetIndex') || !html.includes('حرف بعدی →') || !html.includes("item[2].slice(0,visibleExamples)")) throw new Error('Alphabet lesson must show one letter at a time with age-adjusted examples.');
 if (!speechService.includes('Do not load the three ONNX sessions') || !speechService.includes('Log.e("TinyAvaTtsService", "Offline synthesis failed')) throw new Error('Offline speech must lazy-load models and report synthesis failures.');
@@ -251,6 +254,15 @@ const storyStructure = vm.runInContext(`expanded.stories.every(item => Array.isA
   String(item[1] || '').trim() && String(item[4] || '').trim() && String(item[5] || '').trim() &&
   String(item[6] || '').trim() && String(item[7] || '').trim())`, sandbox);
 if (!storyStructure) throw new Error('Every story must include a title, Persian and English narrative, practical activity, and worksheet idea.');
+const storyAgePools = vm.runInContext(`Array.from({length:5}, (_,age) => expanded.stories.filter((item,index) => index % 5 === age))`, sandbox);
+if (storyAgePools.some(pool => pool.length < 8)) throw new Error('Every age band must have at least eight stories in its own pool.');
+const ageStoryTitles = storyAgePools.flat().map(item => String(item[1] || '').trim().toLocaleLowerCase());
+if (new Set(ageStoryTitles).size !== ageStoryTitles.length) throw new Error('A story title is shared between age bands; story pools must not overlap.');
+for (let age = 0; age < 5; age++) {
+  vm.runInContext('age = ' + age + '; indices.stories = 0; show("stories");', sandbox, { timeout: 2000 });
+  const storyMarkup = element('panel').innerHTML;
+  if (!storyMarkup.includes('داستان دوزبانه') || storyMarkup.length < 1200) throw new Error('Story narration is too short or did not render for age band ' + age + '.');
+}
 if (contentArrays.sourceSongs < 40 || contentArrays.renderedSongs < contentArrays.sourceSongs ||
     contentArrays.renderedSongs < 40 || contentArrays.uniqueSongTitles < 40 || contentArrays.uniqueSongBodies < 40) {
   throw new Error('Visible song/poem release gate: source and rendered banks each need 40 distinct entries; found source=' +
