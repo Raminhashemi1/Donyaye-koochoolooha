@@ -139,13 +139,13 @@ if (learningVocabCounts.some(count => count < 40)) throw new Error('Vocabulary m
 for (const tab of ['mission', 'feelings', 'teacher']) {
   vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
 }
-const additionalCounts = {
-  hygiene: inventory.hygiene || 0,
-  opposites: vm.runInContext('oppositesBank.length', sandbox),
-  feelings: sandbox._feelingsItemCount || 0,
-  missions: sandbox._missionCount || 0,
-  teacherPlans: sandbox._teacherPlanCount || 0
-};
+const additionalCounts = vm.runInContext(`({
+  hygiene: expanded.hygiene.length,
+  opposites: oppositesBank.length,
+  feelings: window._feelingsItemCount || 0,
+  missions: window._missionCount || 0,
+  teacherPlans: window._teacherPlanCount || 0
+})`, sandbox);
 const gameBankMatch = html.match(/const gameQuizBank\s*=\s*(\[[\s\S]*?\])\s*;\s*let gameQuizIndex/);
 if (!gameBankMatch) throw new Error('Games module release gate: quiz challenge bank was not found.');
 let gameQuizBank;
