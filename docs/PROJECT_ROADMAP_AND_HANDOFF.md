@@ -247,3 +247,14 @@ For every matrix entry, run install, cold start, relaunch, navigation across all
 - GitHub Actions run 47311099901 completed successfully: asset/navigation validation, Android debug APK build, bundled offline voice asset verification, and artifact upload all passed. Artifact: `Donyaye-Koochoolooha-APK`, 56,304,644 bytes.
 - GitHub Actions run 47311131145 completed successfully with the same checks after the CI guard was added. Artifact: `Donyaye-Koochoolooha-APK`, 56,304,646 bytes.
 - These CI runs verify compilation and packaged voice assets only. They do not prove that the user's launcher crash is fixed, nor establish compatibility across Android devices. Physical S23 FE launch testing and crash trace remain outstanding.
+
+
+### UX/content corrections requested — 2026-12-04
+- Fixed Android WebView file selection: the previous native chooser forced `application/json` for every HTML file input. It now honors WebView `accept` MIME types, allowing image/* selections for mother/child portraits as well as JSON backup files.
+- Repositioned Settings from a vertical floating edge tab to a horizontal control beside the app title.
+- Reworked Persian and English alphabet learning to show one letter per screen with previous/next navigation. Example count is age-adjusted (one example for ages 1–2, two for 2–3, three for older groups).
+- Story carousel now partitions the story bank into five non-overlapping age pools using stable round-robin assignment (source index modulo five); the visible story is expanded with age-specific narrative depth and discussion/participation expectations. This is a deterministic content partition, not a substitute for expert developmental review.
+- Deferred TinyAva ONNX model/session loading until the first actual synthesis request instead of loading models when Android merely binds the TTS service. Added explicit synthesis failure logging to aid diagnosis. This is an offline speech reliability improvement; voice quality and successful playback still require physical-device listening tests.
+- CI release validation now checks image/document MIME handling, alphabet pagination, age-specific story partitioning, and lazy speech loading.
+- Famous children's songs: do not copy full lyrics from copyrighted commercial books/recordings without a license or permission. Use original commissioned songs, verified public-domain works, or short user-supplied excerpts where legally appropriate; document the source and rights status for every included traditional song.
+- Remaining validation: install the new APK, select actual mother/child images through Android's system picker, navigate alphabet letters, check that story pools differ across ages, and test Persian/English audio in airplane mode on the S23 FE plus the cross-device matrix.
