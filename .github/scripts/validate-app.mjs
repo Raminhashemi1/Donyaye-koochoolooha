@@ -80,11 +80,27 @@ vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
 vm.runInContext("show('alphabet')", sandbox, { timeout: 3000 });
 let alphabetMarkup = element('panel').innerHTML;
 if ((alphabetMarkup.match(/class="card alphabet-card"/g) || []).length !== 33) throw new Error('Persian alphabet must render 33 teaching cards (including the separate آ lesson).');
-if (!alphabetMarkup.includes('مرغ') || !alphabetMarkup.includes('🍎') || !alphabetMarkup.includes('صدای حرف')) throw new Error('Persian alphabet picture examples or pronunciation controls are missing.');
+if (!alphabetMarkup.includes('مرغ') || !alphabetMarkup.includes('🍎') || !alphabetMarkup.includes('شنیدن صدای حرف')) throw new Error('Persian alphabet picture examples or pronunciation controls are missing.');
+if ((alphabetMarkup.match(/class="alphabet-example"/g) || []).length !== 99) throw new Error('Each of the 33 Persian teaching cards must have exactly three picture examples.');
+for (let age = 0; age < 5; age++) {
+  vm.runInContext('age = ' + age + '; window.alphabetLang="fa"; window.drawAlphabet();', sandbox, { timeout: 2000 });
+  if (!element('panel').innerHTML.includes(['۱ تا ۲ سال','۲ تا ۳ سال','۳ تا ۴ سال','۴ تا ۵ سال','۵ تا ۶ سال'][age])) throw new Error('Persian alphabet module does not adapt to age band ' + age);
+}
 vm.runInContext("window.alphabetLang='en'; window.drawAlphabet()", sandbox, { timeout: 3000 });
 alphabetMarkup = element('panel').innerHTML;
 if ((alphabetMarkup.match(/class="card alphabet-card"/g) || []).length !== 26) throw new Error('English alphabet must render all 26 letters.');
-if (!alphabetMarkup.includes('Apple') || !alphabetMarkup.includes('صدای مثال')) throw new Error('English alphabet picture examples or pronunciation controls are missing.');
+if (!alphabetMarkup.includes('Apple') || !alphabetMarkup.includes('شنیدن مثال')) throw new Error('English alphabet picture examples or pronunciation controls are missing.');
+if ((alphabetMarkup.match(/class="alphabet-example"/g) || []).length !== 78) throw new Error('Each of the 26 English letters must have exactly three picture examples.');
+for (let age = 0; age < 5; age++) {
+  vm.runInContext('age = ' + age + '; window.alphabetLang="en"; window.drawAlphabet();', sandbox, { timeout: 2000 });
+  if (!element('panel').innerHTML.includes(['۱ تا ۲ سال','۲ تا ۳ سال','۳ تا ۴ سال','۴ تا ۵ سال','۵ تا ۶ سال'][age])) throw new Error('English alphabet module does not adapt to age band ' + age);
+}
+vm.runInContext("age=0; indices.math=0; show('math')", sandbox, { timeout: 3000 });
+let numberMarkup = element('panel').innerHTML;
+if (!numberMarkup.includes('number-hero') || !numberMarkup.includes('هیچ سیبی') || !numberMarkup.includes('شنیدن عدد فارسی')) throw new Error('Visual number module is missing the zero/counting lesson or speech controls.');
+vm.runInContext("age=4; indices.math=10; show('math')", sandbox, { timeout: 3000 });
+numberMarkup = element('panel').innerHTML;
+if (!numberMarkup.includes('ده') || !numberMarkup.includes('❤️ ❤️ ❤️ ❤️ ❤️ ❤️ ❤️ ❤️ ❤️ ❤️') || !numberMarkup.includes('۵ تا ۶ سال')) throw new Error('Visual number module must reach ten and adapt for the oldest age band.');
 
 // Exercise three independent family profiles and their child-scoped growth keys.
 for (const [name, band] of [['آرین',0],['رها',2],['نیما',4]]) {
