@@ -161,7 +161,7 @@ function speak(text,lang,retry=true){
  const voice=voices.find(v=>v.lang.toLowerCase()===wanted)||voices.find(v=>v.lang.toLowerCase().startsWith(prefix+'-'))||voices.find(v=>v.lang.toLowerCase()===prefix);
  if(!voice&&voices.length===0&&retry){$('status').textContent='در حال آماده‌سازی صدای دستگاه…';let done=false;const ready=()=>{if(done)return;done=true;speechSynthesis.removeEventListener('voiceschanged',ready);speak(phrase,lang,false)};speechSynthesis.addEventListener('voiceschanged',ready,{once:true});return;}
  if(!voice){$('status').textContent='صدای فارسی یا انگلیسی روی دستگاه پیدا نشد؛ متن و راهنمای تلفظ در دسترس است.';return;}
- speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(phrase);u.voice=voice;u.lang=voice.lang;u.rate=age===0?.72:age===1?.82:age===2?.9:age===3?.95:1;u.pitch=1.05;speechSynthesis.speak(u);
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(phrase);u.voice=voice;u.lang=voice.lang;let baseRate=age===0?.72:age===1?.82:age===2?.9:age===3?.95:1;let speechPrefs={};try{speechPrefs=JSON.parse(localStorage.getItem('littleWorldSettings')||'{}')}catch(e){};u.rate=Math.max(.65,Math.min(1.15,baseRate*(speechPrefs.rate==='slow'?.88:speechPrefs.rate==='fast'?1.08:1)));u.pitch=1.02;speechSynthesis.speak(u);
 }
 function audioButtons(fa,en){return `<div class="actions noPrint"><button onclick="speak(${JSON.stringify(fa)},'fa-IR')">🔊 شنیدن فارسی</button><button onclick="speak(${JSON.stringify(en)},'en-US')">🔊 English audio</button></div>`}
 function show(tab){$('status').textContent='';let p=$('panel');
