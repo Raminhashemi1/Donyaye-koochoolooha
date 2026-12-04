@@ -181,7 +181,7 @@ window.clearLocalData=function(){if(!confirm('همه اطلاعات محلی د�
 function speak(text,lang,retry=true){
  const phrase=String(text||'');
  if(window.AndroidBridge&&typeof window.AndroidBridge.speakText==='function'){
-  try{const baseRate=age===0?.78:age===1?.86:age===2?.92:age===3?.96:1;let prefs={};try{prefs=JSON.parse(localStorage.getItem('littleWorldSettings')||'{}')}catch(e){};const userRate=prefs.rate==='slow'?.92:prefs.rate==='fast'?1.08:1;if(window.AndroidBridge.setSpeechRate)window.AndroidBridge.setSpeechRate(Math.max(.65,Math.min(1.15,baseRate*userRate)));if(window.AndroidBridge.speakText(phrase,lang||'fa-IR')){$('status').textContent='صدا از گفتار دستگاه پخش می‌شود.';return;}}catch(e){}
+  try{const baseRate=age===0?.78:age===1?.86:age===2?.92:age===3?.96:1;let prefs={};try{prefs=JSON.parse(localStorage.getItem('littleWorldSettings')||'{}')}catch(e){};const userRate=prefs.rate==='slow'?.92:prefs.rate==='fast'?1.08:1;if(window.AndroidBridge.setSpeechRate)window.AndroidBridge.setSpeechRate(Math.max(.65,Math.min(1.15,baseRate*userRate)));if(window.AndroidBridge.speakText(phrase,lang||'fa-IR')){$('status').textContent='صدای آفلاین دنیای کوچولوها در حال پخش است.';return;}}catch(e){}
  }
  if(!('speechSynthesis'in window)){$('status').textContent='قابلیت گفتار روی این دستگاه در دسترس نیست؛ متن درس همچنان قابل مشاهده است.';return;}
  const voices=speechSynthesis.getVoices(),wanted=(lang||'fa-IR').toLowerCase(),prefix=wanted.split('-')[0];
