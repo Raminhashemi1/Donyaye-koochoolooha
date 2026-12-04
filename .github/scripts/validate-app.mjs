@@ -139,8 +139,8 @@ if (learningVocabCounts.some(count => count < 40)) throw new Error('Vocabulary m
 for (const tab of ['mission', 'feelings', 'teacher']) {
   vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
 }
-const teacherBaseMatch = html.match(/const teacherPlans\\s*=\\s*(\\[[\\s\\S]*?\\]);\\s*const teacherExtra\\s*=/);
-const teacherExtraMatch = html.match(/const teacherExtra\\s*=\\s*(\\[[\\s\\S]*?\\]);\\s*teacherPlans\\.forEach/);
+const teacherBaseMatch = html.match(/const teacherPlans\s*=\s*(\[[\s\S]*?\]);\s*const teacherExtra\s*=/);
+const teacherExtraMatch = html.match(/const teacherExtra\s*=\s*(\[[\s\S]*?\])\s*;\s*teacherPlans\.forEach/);
 if (!teacherBaseMatch || !teacherExtraMatch) throw new Error('Teacher plan content arrays are missing.');
 const teacherBase = vm.runInNewContext('(' + teacherBaseMatch[1] + ')');
 const teacherExtra = vm.runInNewContext('(' + teacherExtraMatch[1] + ')');
