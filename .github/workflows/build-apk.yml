@@ -43,6 +43,20 @@ jobs:
           unzip -l "$APK" | grep -q 'assets/models/g2p_decoder.onnx'
           unzip -l "$APK" | grep -q 'assets/models/en/lexicon_en.tsv'
           test "$(stat -c%s "$APK")" -gt 50000000
+          verify_asset() {
+            local path="$1"
+            local expected="$2"
+            local actual
+            actual="$(unzip -p "$APK" "$path" | sha256sum | cut -d' ' -f1)"
+            test "$actual" = "$expected" || {
+              echo "Checksum mismatch for $path: expected $expected, got $actual"
+              exit 1
+            }
+          }
+          verify_asset assets/models/tiny-ava-v2.onnx ee49d4f51882cd7acbcd28ce7ace570e47897018d03db410b6b883bcc818bed2
+          verify_asset assets/models/g2p_encoder.onnx aa22db88525e657f1c1d44ba55ebb1e7e08d8693dcc6a5a22a5c053b518a600f
+          verify_asset assets/models/g2p_decoder.onnx 8d6635098a78d9c3c6af4fb0d01f7b6a5f3d4396fc10b0e61959b384c237a4bc
+          verify_asset assets/models/en/lexicon_en.tsv 3fc930345c6b3cabc533981c4b212fa309eec83913fcdbd42919338270d64b06
           sha256sum "$APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
