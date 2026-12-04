@@ -34,10 +34,16 @@ jobs:
           gradle-version: '8.9'
       - name: Build debug APK
         run: gradle --no-daemon clean assembleDebug
-      - name: Verify APK
+      - name: Verify APK and bundled offline voice assets
         run: |
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          sha256sum app/build/outputs/apk/debug/app-debug.apk
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -s "$APK"
+          unzip -l "$APK" | grep -q 'assets/models/tiny-ava-v2.onnx'
+          unzip -l "$APK" | grep -q 'assets/models/g2p_encoder.onnx'
+          unzip -l "$APK" | grep -q 'assets/models/g2p_decoder.onnx'
+          unzip -l "$APK" | grep -q 'assets/models/en/lexicon_en.tsv'
+          test "$(stat -c%s "$APK")" -gt 50000000
+          sha256sum "$APK"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
