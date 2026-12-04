@@ -20,7 +20,7 @@ body.module-modal-open:before{content:"";position:fixed;inset:0;background:rgba(
 .sound-settings{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;background:#f2faff;border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin:10px auto}
 .sound-settings label{font-size:.88rem}.sound-settings select{width:auto;min-width:170px;padding:7px}
 
-.settings-tab{position:fixed;right:0;top:38%;z-index:1100;border-radius:14px 0 0 14px;background:#ffcf70;padding:12px 9px;font-weight:bold;box-shadow:0 4px 14px #3454;writing-mode:vertical-rl}
+.settings-tab{position:static;writing-mode:horizontal-tb;border-radius:14px;background:#ffcf70;padding:9px 14px;font-weight:bold;box-shadow:0 3px 10px #3453;white-space:nowrap}
 #settingsDrawer{position:fixed;z-index:1101;right:0;top:0;bottom:0;width:min(86vw,340px);overflow:auto;background:#fff;border-left:4px solid #ffd47c;box-shadow:-12px 0 36px #19384b44;padding:16px;transform:translateX(110%);transition:transform .22s ease;text-align:right}
 #settingsDrawer.open{transform:translateX(0)}
 #settingsDrawer .setting-row{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid #e8eef2}
@@ -46,7 +46,7 @@ body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:
 <meta name="theme-color" content="#4587a8">
 <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
-<body><button class="settings-tab noPrint" type="button" onclick="toggleSettings()" aria-label="تنظیمات برنامه">⚙ تنظیمات</button>
+<body>
 <aside id="settingsDrawer" aria-label="تنظیمات دنیای کوچولوها">
  <div class="module-modal-head"><b>⚙ تنظیمات دنیای کوچولوها</b><button type="button" onclick="toggleSettings()">بستن ×</button></div>
  <div class="setting-row"><label>🎨 تم رنگی برنامه</label><div class="theme-swatches">
@@ -63,7 +63,7 @@ body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:
  <div class="setting-row"><button type="button" class="primary" onclick="saveAppSettings()">ذخیره تنظیمات</button></div>
  <p class="muted">تنظیمات فقط روی همین دستگاه ذخیره می‌شوند.</p>
 </aside><main>
-<header><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.3.0</p></header>
+<header><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap"><div><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.3.1</p></div><button class="settings-tab noPrint" type="button" onclick="toggleSettings()" aria-label="تنظیمات برنامه">⚙ تنظیمات</button></div></header>
 <section class="noPrint" id="deviceTools" style="text-align:center">
  <div><b>آماده‌سازی روی گوشی</b></div>
  <button id="installApp" class="primary" type="button" hidden>📲 نصب دنیای کوچولوها</button>
@@ -513,7 +513,7 @@ const en=['zero','one','two','three','four','five','six','seven','eight','nine',
 const ex=['هیچ سیبی','یک سیب','دو سیب','سه سیب','چهار سیب','پنج سیب','شش ستاره','هفت ماهی','هشت توپ','نه گل','ده قلب'];
 speak(kind===1?en[index]:kind===2?ex[index]:fa[index],kind===1?'en-US':'fa-IR');
 };
-function showExpanded(tab){let arr=expanded[tab];if(!arr)return false;let i=(indices[tab]||0)%arr.length,x=arr[i];let [icon,title,en,pron,fa,enText,activity,worksheet]=x;
+function showExpanded(tab){let arr=expanded[tab];if(!arr)return false;if(tab==='stories')arr=arr.filter((item,index)=>index%5===age);if(!arr.length)return false;let i=(indices[tab]||0)%arr.length,x=arr[i];let [icon,title,en,pron,fa,enText,activity,worksheet]=x;
 if(tab==='math'){
 const nums=[
 ['۰','صفر','Zero','هیچ سیبی','—','Zero means none.'],
@@ -543,9 +543,22 @@ return true;
 if(tab==='stories'){
  const faParts=fa.split(/[.!؟]/).map(s=>s.trim()).filter(Boolean);
  const enParts=en.split(/[.!?]/).map(s=>s.trim()).filter(Boolean);
- const limit=age===0?1:age===1?2:age===2?3:faParts.length;
- fa=faParts.slice(0,limit).join('؛ ')+(age>=3?'': '');
- en=enParts.slice(0,limit).join('. ');
+ const storyExpansionFa=[
+ ' بزرگسال با آهنگ آرام روایت را بازگو کند و برای دیدن تصویرها مکث کند. کودک می‌تواند با نگاه یا اشاره همراه شود.',
+ ' سپس شخصیت اصلی دوباره به ماجرا فکر کرد و یک راه ساده برای ادامه پیدا کرد. او با کمک دوستش آن را امتحان کرد و احساس بهتری داشت.',
+ ' بعد از آن، شخصیت‌ها چند راه را امتحان کردند، نتیجه هر راه را دیدند و درباره انتخاب بهتر گفت‌وگو کردند. در پایان، آموختند که می‌توانند با همکاری مسئله را حل کنند.',
+ ' کمی بعد، اتفاق تازه‌ای پیش آمد و شخصیت اصلی باید میان دو انتخاب تصمیم می‌گرفت. او نشانه‌ها را بررسی کرد، از دوستش نظر خواست و با دلیل انتخابش را توضیح داد. تجربه تازه به او کمک کرد دفعه بعد با دقت بیشتری برنامه‌ریزی کند.',
+ ' در ادامه، شخصیت اصلی مسئله را از چند زاویه بررسی کرد، پیامد انتخاب‌های مختلف را سنجید و راه‌حل خود را مرحله‌به‌مرحله اجرا کرد. او سپس تجربه‌اش را برای دوستان تعریف کرد و از آن‌ها خواست راه‌حل دیگری پیشنهاد دهند. گفت‌وگوی گروهی نشان داد که یک مسئله می‌تواند چند پاسخ مناسب داشته باشد و فکرکردن، آزمودن و اصلاح‌کردن بخشی از یادگیری است.'
+ ][age];
+ const storyExpansionEn=[
+ ' The grown-up tells the story slowly and pauses to look at the pictures. Looking or pointing is enough participation.',
+ ' Then the main character thought about what happened and found a simple next step. A friend helped, and they tried it together.',
+ ' Next, the characters tried a few ideas, noticed what happened, and talked about which choice worked best. They learned that cooperation can help solve a problem.',
+ ' A little later, a new event gave the main character two choices. The character looked for clues, asked a friend, explained the decision, and learned to plan more carefully next time.',
+ ' The main character considered the problem from several sides, compared possible outcomes, and carried out a solution step by step. Afterwards, the character explained the experience and invited friends to suggest another approach. Their discussion showed that a problem can have several thoughtful answers and that learning includes testing and improving ideas.'
+ ][age];
+ fa=faParts.join('؛ ')+storyExpansionFa;
+ en=enParts.join('. ')+storyExpansionEn;
  activity += age===0?' روایت را با اشاره به تصویر و مکث‌های طولانی همراه کنید.':age===1?' پس از هر بخش، کودک می‌تواند به تصویر مربوط اشاره کند.':age===2?' از کودک بخواهید شخصیت یا اتفاق مورد علاقه را نام ببرد.':' از کودک بخواهید پایان دیگری پیشنهاد دهد یا دلیل رفتار شخصیت را توضیح دهد.';
 }
 if(tab==='songs'){
