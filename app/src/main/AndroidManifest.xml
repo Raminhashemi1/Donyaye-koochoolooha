@@ -29,6 +29,7 @@
         </provider>
         <service
             android:name=".tts.TinyAvaTtsService"
+            android:permission="android.permission.BIND_TEXT_SERVICE"
             android:exported="true"
             android:label="دنیای کوچولوها - صدای آفلاین">
             <intent-filter>
