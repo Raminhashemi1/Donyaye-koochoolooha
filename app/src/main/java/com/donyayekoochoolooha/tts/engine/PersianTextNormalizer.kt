@@ -268,7 +268,7 @@ object PersianTextNormalizer {
         }
         val cleaned = text.replace(Regex("[\\s\\ufeff]+"), " ").trim()
         if (cleaned.isEmpty()) return emptyList()
-        val raw = cleaned.split(Regex("(?<=[.!؟?…][\"')\\]»]?)\\s+"))
+        val raw = cleaned.split(Regex("(?<=[.!؟?…؛;][\"')\\]»]?)\\s+"))
         val out = mutableListOf<String>()
         for (part in raw) {
             val trimmed = part.trim()
