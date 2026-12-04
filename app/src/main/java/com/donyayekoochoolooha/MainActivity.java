@@ -245,19 +245,6 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void requestInstallTtsData() {
-            runOnUiThread(() -> {
-                try {
-                    Intent install = new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA);
-                    if (install.resolveActivity(getPackageManager()) != null) startActivity(install);
-                    else Toast.makeText(MainActivity.this, "تنظیمات نصب صدای گفتار در این دستگاه پیدا نشد.", Toast.LENGTH_LONG).show();
-                } catch (Exception error) {
-                    Toast.makeText(MainActivity.this, "باز کردن نصب صدای گفتار ممکن نشد.", Toast.LENGTH_LONG).show();
-                }
-            });
-        }
-
-        @JavascriptInterface
         public void stopSpeaking() {
             synchronized (AppBridge.class) {
                 pendingSpeech = null;
