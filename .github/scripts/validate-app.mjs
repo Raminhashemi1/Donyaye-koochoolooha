@@ -101,6 +101,8 @@ const additionalCounts = {
   missions: sandbox._missionCount || 0,
   teacherPlans: sandbox._teacherPlanCount || 0
 };
+const gameChallengeCount = vm.runInContext('gameQuizBank.length', sandbox);
+if (gameChallengeCount < 40) throw new Error('Games module release gate: at least 40 distinct quiz challenges required; found ' + gameChallengeCount + '.');
 const shortAdditional = Object.entries(additionalCounts).filter(([, count]) => count < 40);
 if (shortAdditional.length) throw new Error('Core module 40-item release gate: ' + shortAdditional.map(([name, count]) => name + ': ' + count + '/40').join(', '));
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
