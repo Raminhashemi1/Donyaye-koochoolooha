@@ -77,6 +77,19 @@ const sandbox = {
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
+// Exercise three independent family profiles and their child-scoped growth keys.
+for (const [name, band] of [['آرین',0],['رها',2],['نیما',4]]) {
+  element('nm').value = name; element('eng').value = name; element('age').value = String(band);
+  vm.runInContext('saveProfile()', sandbox, { timeout: 2000 });
+}
+const familyCount = vm.runInContext('familyProfiles.length', sandbox);
+if (familyCount !== 3) throw new Error('Family profile test expected three children; found ' + familyCount);
+const familyIds = vm.runInContext('familyProfiles.map(p => p.id)', sandbox);
+vm.runInContext('switchChildProfile(' + JSON.stringify(familyIds[0]) + ')', sandbox, { timeout: 2000 });
+if (vm.runInContext('age', sandbox) !== 0) throw new Error('First child age band did not restore.');
+vm.runInContext('switchChildProfile(' + JSON.stringify(familyIds[2]) + ')', sandbox, { timeout: 2000 });
+if (vm.runInContext('age', sandbox) !== 4) throw new Error('Third child age band did not restore.');
+if (!storageData.has('littleWorldFamilyProfiles_v1') || !storageData.has('littleWorldActiveChild_v1')) throw new Error('Family profiles were not persisted locally.');
 const inventory = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, items.length]))`, sandbox);
 const requiredLearningModules = ['science','math','language','movement','social','safety','art','hygiene','independence'];
 const moduleUniqueness = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, new Set(items.map(item => String(item[1] || '').trim().toLocaleLowerCase())).size]))`, sandbox);
