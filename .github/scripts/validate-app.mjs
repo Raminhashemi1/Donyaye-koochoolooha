@@ -16,7 +16,7 @@ for (const symbol of ['ageNames','ageWays','indices','currentModule','cleanName'
   if (!html.includes(symbol)) throw new Error('Missing symbol: ' + symbol);
 }
 if (/\bsaveProfile\(\);/.test(html)) throw new Error('Profile is overwritten during startup.');
-if (!/restoreProfile\(\);\s*show\('learn'\)/.test(html)) throw new Error('Profile restore or initial view is missing.');
+if (!/restoreProfile\(\);\s*(?:loadAppSettings\(\);\s*)?show\('learn'\)/.test(html)) throw new Error('Profile restore or initial view is missing.');
 if (html.includes('window.print()')) throw new Error('Use the native-aware printDocument bridge.');
 const webManifest = JSON.parse(fs.readFileSync(path.join(assets, 'manifest.webmanifest'), 'utf8'));
 for (const icon of webManifest.icons || []) {
