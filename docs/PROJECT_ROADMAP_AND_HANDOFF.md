@@ -76,3 +76,19 @@ This document records the agreed product changes. It is a specification and impl
 
 ## Continuation prompt
 Continue work on the GitHub repository Raminhashemi1/Donyaye-koochoolooha using this roadmap and docs/OFFLINE_TTS_ARCHITECTURE.md as the source of truth. First inspect the current main branch and latest workflow. Implement the agreed requirements incrementally; do not claim features are complete without code and test evidence. Prioritize a genuinely female, warm Persian/English offline narrator bundled in the APK with no separate app or first-run download, then 40+ distinct items per module, original metrical children's poems, and a missing-data-safe circular growth chart. Keep child data local, preserve existing features, and provide a tested APK only after CI and physical-device airplane-mode verification.
+
+## Verified content inventory and release gate (2026-12-04)
+A source inspection of `app/src/main/assets/index.html` found the following current counts in the seven detailed learning modules:
+- Science: 10
+- Mathematics: 10
+- Language: 10
+- Movement: 10
+- Social skills: 10
+- Safety: 10
+- Art and creativity: 10
+
+The current story collection contains 5 entries. The current age-banded song/poem data contains 5 entries in total (one per age band). These counts are below the agreed minimum of 40. They must be expanded with genuinely distinct, age-appropriate content; do not inflate counts with copies or trivial paraphrases.
+
+A CI release gate has now been added in `.github/scripts/validate-app.mjs`: it blocks APK validation while any of the seven detailed modules has fewer than 40 items, or while stories and songs/poems have fewer than 40 entries each. This intentionally prevents presenting a build as meeting the agreed content requirements before the inventory is complete.
+
+The female Persian/English offline neural voice has not been integrated. Existing UI-generated module tones are not a substitute for a natural narrator. A licensed voice/model source, bundled runtime and model assets, and airplane-mode device testing remain required before the offline voice requirement can be marked complete.
