@@ -109,3 +109,11 @@ The female Persian/English offline neural voice has not been integrated. Existin
 - The offline engine is now registered as an in-app Android TTS service. Persian voice selection defaults to Mana, with Parisa as an alternative; English uses Maya. The settings drawer has buttons to preview both languages.
 - Persian calendar labels now cover growth observation dates, assessment months, history dates, comparison ranges, and quarterly report ranges. Internal date storage remains ISO/Gregorian for reliable sorting; the UI presents the corresponding Persian calendar labels.
 - Remaining acceptance test: install this candidate on a real Android phone, enable airplane mode, test first-run speech model loading, play the Persian Mana/Parisa and English Maya previews, and listen for naturalness, pronunciation, lag, and memory stability. A successful CI build proves packaging/compilation, not acoustic quality on every phone.
+
+
+### F. Independent life skills module
+- Dedicated Persian/English module “من خودم می‌تونم” with at least 40 distinct everyday skills and practical activities.
+- Age-banded progression for ages 1–2, 2–3, 3–4, 4–5, and 5–6; encourage participation without pressure.
+- Clearly distinguish independent practice from tasks requiring an adult nearby or adult checking. Never imply young children should be left unsupervised.
+- No independent use of hot appliances, sharp tools, medicines, cleaning chemicals, electrical outlets, streets, or bathing water.
+- Include navigation, printable worksheets, and the CI 40-distinct-item release gate.
