@@ -208,7 +208,7 @@ const poemRenderSmoke = vm.runInContext(`(() => {
 })()`, sandbox, { timeout: 3000 });
 const poemRenderChecks = {
   firstHasTitle: poemRenderSmoke.first.includes(String(vm.runInContext('expanded.songs[0][1]', sandbox))),
-  firstHasSpeechControl: /onclick="speak\\(/.test(poemRenderSmoke.first),
+  firstHasSpeechControl: poemRenderSmoke.first.includes('onclick="speak('),
   lastHasTitle: poemRenderSmoke.last.includes(String(vm.runInContext('expanded.songs[expanded.songs.length - 1][1]', sandbox))),
   lastHasNext: poemRenderSmoke.last.includes('شعر بعدی'),
   renderedCountMatches: poemRenderSmoke.count === contentArrays.sourceSongs,
