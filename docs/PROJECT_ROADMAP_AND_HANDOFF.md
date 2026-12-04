@@ -12,6 +12,11 @@ This document records the agreed product changes. It is a specification and impl
 - Persian and English speech must work fully offline after installation, without requiring families to install a separate app or download voice data on first launch.
 - The app should remain usable offline and keep child profile and growth data on-device.
 
+## Additional interaction requirements (agreed 2026-12-04)
+- Add child-selectable, pleasant module-entry sounds: gentle bell, cheerful bubble/pop, and xylophone tones, plus a silent option.
+- Generate the short UI tones locally with Web Audio so they work offline without extra sound downloads; save the family's selection on-device.
+- Selecting any module should open its content immediately in an in-place modal/overlay with a clear home/back control, rather than requiring users to scroll down to a lower content area.
+
 ## Workstreams and acceptance criteria
 
 ### A. Built-in offline speech
