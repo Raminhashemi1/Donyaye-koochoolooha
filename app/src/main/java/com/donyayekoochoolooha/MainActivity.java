@@ -73,13 +73,13 @@ public class MainActivity extends Activity {
             flushPendingSpeech();
         }, getPackageName());
 
-        // English uses the device's default engine (Google or Samsung); AvaCore is Persian-only.
+        // Both Persian and English are synthesized by the bundled TinyAva engine.
         englishToSpeech = new TextToSpeech(this, status -> {
             englishTtsReady = status == TextToSpeech.SUCCESS;
             englishTtsFailed = !englishTtsReady;
-            android.util.Log.i("LittleWorldTTS", "System English TTS init status=" + status);
+            android.util.Log.i("LittleWorldTTS", "TinyAva English init status=" + status);
             flushPendingSpeech();
-        });
+        }, getPackageName());
 
         webView.addJavascriptInterface(new AppBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient() {
