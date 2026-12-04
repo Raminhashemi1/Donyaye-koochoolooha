@@ -12,7 +12,7 @@ const tabs = [...nav.matchAll(/onclick="show\('([^']+)'\)"/g)].map(match => matc
 const expectedTabs = ['mission','feelings','learn','stories','opposites','grow','hygiene','independence','songs','print','teacher','science','math','language','alphabet','movement','social','safety','art','growth','games','sources','privacy'];
 const missingTabs = expectedTabs.filter(tab => !tabs.includes(tab));
 if (missingTabs.length) throw new Error('Missing tabs: ' + missingTabs.join(', '));
-for (const symbol of ['ageNames','ageWays','indices','currentModule','cleanName','printDocument','clearLocalData']) {
+for (const symbol of ['ageNames','ageWays','indices','currentModule','cleanName','printDocument','clearLocalData','jalaliToGregorian','jalaliInput','syncJalaliInput']) {
   if (!html.includes(symbol)) throw new Error('Missing symbol: ' + symbol);
 }
 if (/\bsaveProfile\(\);/.test(html)) throw new Error('Profile is overwritten during startup.');
@@ -77,6 +77,15 @@ const sandbox = {
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
+const jalaliDateRoundTrip = vm.runInContext("jalaliToGregorian('۱۴۰۵/۰۹/۱۳', true)", sandbox);
+const jalaliMonthRoundTrip = vm.runInContext("jalaliToGregorian('۱۴۰۵/۰۹', false)", sandbox);
+const jalaliFormatted = vm.runInContext("jalaliInput('2026-12-04', true)", sandbox);
+if (jalaliDateRoundTrip !== '2026-12-04' || jalaliMonthRoundTrip !== '2026-12' || jalaliFormatted !== '۱۴۰۵/۰۹/۱۳') {
+  throw new Error('Persian calendar conversion failed: ' + JSON.stringify({jalaliDateRoundTrip, jalaliMonthRoundTrip, jalaliFormatted}));
+}
+for (const marker of ['growthDateFa','growthPeriodFa','periodAFa','periodBFa','quarterEndFa']) {
+  if (!html.includes(marker)) throw new Error('Persian growth date input missing: ' + marker);
+}
 vm.runInContext("show('alphabet')", sandbox, { timeout: 3000 });
 let alphabetMarkup = element('panel').innerHTML;
 if ((alphabetMarkup.match(/class="card alphabet-card"/g) || []).length !== 33) throw new Error('Persian alphabet must render 33 teaching cards (including the separate آ lesson).');
