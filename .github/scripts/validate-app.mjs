@@ -168,9 +168,54 @@ for (let age = 0; age < 5; age++) {
     throw new Error('Independent life-skills module did not render correctly for age band ' + age);
   }
 }
-const contentArrays = vm.runInContext(`({ stories: expanded.stories.length, uniqueStories: new Set(expanded.stories.map(item => JSON.stringify(item))).size, songs: songsByAge.reduce((sum, group) => sum + group.length, 0), uniqueSongs: new Set(songsByAge.flat().map(item => String(item.title || '').trim().toLocaleLowerCase())).size })`, sandbox);
+const contentArrays = vm.runInContext(`({
+  stories: expanded.stories.length,
+  uniqueStories: new Set(expanded.stories.map(item => JSON.stringify(item))).size,
+  sourceSongs: songsByAge.reduce((sum, group) => sum + group.length, 0),
+  renderedSongs: (expanded.songs || []).length,
+  uniqueSongTitles: new Set((expanded.songs || []).map(item => String(item[1] || '').trim().toLocaleLowerCase())).size,
+  uniqueSongBodies: new Set((expanded.songs || []).map(item => String(item[4] || '').replace(/[\\s،؛,.!?]/g, '').toLocaleLowerCase())).size,
+  ageBandSongCounts: songsByAge.map(group => group.length)
+})`, sandbox);
 if (contentArrays.stories < 40 || contentArrays.uniqueStories < 40) throw new Error('Story release gate: at least 40 distinct stories required; found ' + contentArrays.stories + ' total / ' + contentArrays.uniqueStories + ' unique.');
-if (contentArrays.songs < 40 || contentArrays.uniqueSongs < 40) throw new Error('Song/poem release gate: at least 40 distinct entries required; found ' + contentArrays.songs + ' total / ' + contentArrays.uniqueSongs + ' unique.');
+if (contentArrays.sourceSongs < 40 || contentArrays.renderedSongs < 40 ||
+    contentArrays.uniqueSongTitles < 40 || contentArrays.uniqueSongBodies < 40) {
+  throw new Error('Visible song/poem release gate: source and rendered banks each need 40 distinct entries; found source=' +
+    contentArrays.sourceSongs + ', rendered=' + contentArrays.renderedSongs + ', unique titles=' +
+    contentArrays.uniqueSongTitles + ', unique Persian bodies=' + contentArrays.uniqueSongBodies + '.');
+}
+if (contentArrays.ageBandSongCounts.length !== 5 || contentArrays.ageBandSongCounts.some(count => count < 8)) {
+  throw new Error('Song/poem bank must provide at least 8 entries in each of the five age bands; found ' + contentArrays.ageBandSongCounts.join(', ') + '.');
+}
+const poemStructure = vm.runInContext(`songsByAge.flat().every(poem =>
+  poem && typeof poem.title === 'string' && poem.title.trim() &&
+  Array.isArray(poem.fa) && poem.fa.length >= 2 &&
+  Array.isArray(poem.en) && poem.en.length >= 2 &&
+  poem.fa.length === poem.en.length &&
+  (!poem.pron || poem.pron.length === 0 ||
+    (poem.pron.length === poem.en.length && poem.pron.every(line => /[\\u0600-\\u06FF]/.test(line))))
+)`, sandbox);
+if (!poemStructure) throw new Error('Every poem needs a title, at least two parallel Persian/English lines, and either valid Persian-script phonetics or no phonetics.');
+const poemRenderSmoke = vm.runInContext(`(() => {
+  age = 0;
+  songIndex = 0;
+  show('songs');
+  const first = $('panel').innerHTML;
+  songIndex = expanded.songs.length - 1;
+  show('songs');
+  const last = $('panel').innerHTML;
+  return { first, last, count: expanded.songs.length };
+})()`, sandbox, { timeout: 3000 });
+if (!poemRenderSmoke.first.includes('شعر و سرود') || !poemRenderSmoke.first.includes('شنیدن فارسی') ||
+    !poemRenderSmoke.last.includes('شعر بعدی') || poemRenderSmoke.count !== contentArrays.sourceSongs) {
+  throw new Error('Visible poem carousel does not render the complete age-banded bank.');
+}
+if (poemRenderSmoke.first.includes('تلفظ تقریبی: ') && !poemRenderSmoke.first.includes('لیتل')) {
+  throw new Error('Poem UI is showing an unverified/empty phonetic guide.');
+}
+if (!/const baseRate=age===0\?\.78:age===1\?\.86:age===2\?\.92:age===3\?\.96:1/.test(html)) {
+  throw new Error('Native speech is missing the five age-banded speech-rate settings.');
+}
 for (let age = 0; age < 5; age++) {
   vm.runInContext('age = ' + age + '; $("age").selectedOptions = [{text: ageNames[' + age + ']}];', sandbox);
   for (const tab of expectedTabs) {
