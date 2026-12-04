@@ -14,7 +14,7 @@ label{font-weight:bold;font-size:.95rem}input,select{width:100%;font:inherit;bor
 @media(max-width:520px){main{padding:10px}#setup{grid-template-columns:1fr}#setup .field.full{grid-column:auto}#setup button{grid-column:auto}}
 #panel.module-modal{position:fixed;z-index:1002;inset:4vh 3vw auto;margin:0 auto;width:min(760px,94vw);max-height:92vh;overflow:auto;background:#fff;border:3px solid #d7e5ed;border-radius:24px;box-shadow:0 18px 70px #17394dcc;padding:18px}
 /* Compact single-screen module layout: preserve all content while reducing excess vertical gaps. */
-#panel.module-modal{inset:max(8px,env(safe-area-inset-top)) 2vw auto;width:min(760px,96vw);max-height:calc(100dvh - 16px);max-height:calc(100vh - 16px);padding:11px 13px;overscroll-behavior:contain;scrollbar-gutter:stable}
+#panel.module-modal{inset:max(8px,env(safe-area-inset-top)) 2vw auto;width:min(760px,96vw);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:11px 13px;overscroll-behavior:contain;scrollbar-gutter:stable}
 #panel.module-modal .module-modal-head{top:-11px;margin:0 0 6px;padding:4px 0 7px}
 #panel.module-modal h2{font-size:1.22rem;line-height:1.45;margin:.22em 0}
 #panel.module-modal h3{font-size:1.04rem;line-height:1.4;margin:.2em 0}
@@ -702,15 +702,15 @@ function finishModuleView(tab){
  if(initialPageLoad)return;
  playModuleSound();
  const p=$('panel');
- p.innerHTML=p.innerHTML.replace(/^<div class="module-modal-head">[\\s\\S]*?<\\/div>/,'');
+ p.innerHTML=p.innerHTML.replace(/^<div class="module-modal-head">[\s\S]*?<\/div>/,'');
  const labels={mission:'ماموریت امروز',feelings:'احساسات',learn:'آموزش',stories:'قصه',story:'قصه',opposites:'متضادها',grow:'چرخه رشد',hygiene:'بهداشت',songs:'شعر و سرود',print:'کاربرگ',teacher:'راهنمای مربی',science:'علوم',math:'ریاضی',language:'زبان',movement:'حرکت',social:'مهارت اجتماعی',safety:'ایمنی',art:'هنر و خلاقیت',independence:'من خودم می‌تونم',growth:'کارنامه رشد',games:'بازی و سرگرمی',sources:'منابع',privacy:'حریم خصوصی',alphabet:'الفبا و صداها',hygienePrint:'کاربرگ بهداشت'};
  const englishLabels={mission:'Daily mission',feelings:'Feelings',learn:'Learning',stories:'Stories',story:'Stories',opposites:'Opposites',grow:'Life cycles',hygiene:'Hygiene',songs:'Songs',print:'Worksheets',teacher:'Teacher guide',science:'Science',math:'Math',language:'Language',movement:'Movement',social:'Social skills',safety:'Safety',art:'Art and creativity',independence:'Independence',growth:'Growth record',games:'Games',sources:'Learning resources',privacy:'Privacy',alphabet:'Alphabet and sounds',hygienePrint:'Hygiene worksheet'};
  const label=labels[tab]||'ماژول آموزشی';
  // Remove only the injected module-level audio bars; item-specific pronunciation controls remain intact.
- const raw=String(p.innerHTML||'').replace(/<div\\b(?=[^>]*class=["'][^"']*\\bactions\\b[^"']*\\bnoPrint\\b[^"']*["'])[^>]*>[\\s\\S]*?<\\/div>/gi,'');
- const clean=x=>String(x||'').replace(/<script[\\s\\S]*?<\\/script>/gi,' ').replace(/<style[\\s\\S]*?<\\/style>/gi,' ').replace(/<button\\b[^>]*>[\\s\\S]*?<\\/button>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,' and ').replace(/&quot;/gi,'"').replace(/&#39;/g,"'").replace(/&lt;/gi,' less than ').replace(/&gt;/gi,' greater than ').replace(/&#(\\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/\\s+/g,' ').trim();
- const enParts=[...raw.matchAll(/<([a-z][\\w-]*)\\b[^>]*class=["'][^"']*\\ben\\b[^"']*["'][^>]*>([\\s\\S]*?)<\\/\\1>/gi)].map(m=>clean(m[2])).filter(Boolean);
- const faRaw=raw.replace(/<([a-z][\\w-]*)\\b[^>]*class=["'][^"']*\\ben\\b[^"']*["'][^>]*>[\\s\\S]*?<\\/\\1>/gi,' ').replace(/<button\\b[^>]*>[\\s\\S]*?<\\/button>/gi,' ').replace(/<script[\\s\\S]*?<\\/script>/gi,' ').replace(/<style[\\s\\S]*?<\\/style>/gi,' ');
+ const raw=String(p.innerHTML||'').replace(/<div\b(?=[^>]*class=["'][^"']*\bactions\b[^"']*\bnoPrint\b[^"']*["'])[^>]*>[\s\S]*?<\/div>/gi,'');
+ const clean=x=>String(x||'').replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<button\b[^>]*>[\s\S]*?<\/button>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,' and ').replace(/&quot;/gi,'"').replace(/&#39;/g,"'").replace(/&lt;/gi,' less than ').replace(/&gt;/gi,' greater than ').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/\s+/g,' ').trim();
+ const enParts=[...raw.matchAll(/<([a-z][\w-]*)\b[^>]*class=["'][^"']*\ben\b[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi)].map(m=>clean(m[2])).filter(Boolean);
+ const faRaw=raw.replace(/<([a-z][\w-]*)\b[^>]*class=["'][^"']*\ben\b[^"']*["'][^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<button\b[^>]*>[\s\S]*?<\/button>/gi,' ').replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ');
  const faText=clean(faRaw).slice(0,1400)||label;
  const enText=(enParts.join('. ').slice(0,1400)||((englishLabels[tab]||'Learning')+'. Let us learn and play together.')).trim();
  p.innerHTML=audioButtons(faText,enText)+raw;
