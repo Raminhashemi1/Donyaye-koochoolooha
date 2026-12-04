@@ -139,13 +139,21 @@ if (learningVocabCounts.some(count => count < 40)) throw new Error('Vocabulary m
 for (const tab of ['mission', 'feelings', 'teacher']) {
   vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
 }
+let teacherPlanCards = 0;
+for (let band = 0; band < 5; band++) {
+  vm.runInContext('age = ' + band + '; $("age").selectedOptions = [{text: ageNames[' + band + ']}]; show("teacher");', sandbox, { timeout: 2000 });
+  const teacherMarkup = element('panel').innerHTML;
+  const cards = (teacherMarkup.match(/class="card"/g) || []).length;
+  if (cards < 8) throw new Error('Teacher plan module needs at least 8 age-specific plans for band ' + band + '; found ' + cards + '.');
+  teacherPlanCards += cards;
+}
 const additionalCounts = vm.runInContext(`({
   hygiene: expanded.hygiene.length,
   opposites: oppositesBank.length,
-  feelings: expanded.feelings.length,
-  missions: window._missionCount || 0,
-  teacherPlans: window._teacherPlanCount || 0
+  feelings: window._feelingsItemCount || 0,
+  missions: window._missionCount || 0
 })`, sandbox);
+additionalCounts.teacherPlans = teacherPlanCards;
 const gameBankMatch = html.match(/const gameQuizBank\s*=\s*(\[[\s\S]*?\])\s*;\s*let gameQuizIndex/);
 if (!gameBankMatch) throw new Error('Games module release gate: quiz challenge bank was not found.');
 let gameQuizBank;
