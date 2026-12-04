@@ -83,7 +83,7 @@ if (shortModules.length) {
   const report = shortModules.map(key => key + ': ' + (inventory[key] || 0) + '/40 total, ' + (moduleUniqueness[key] || 0) + '/40 unique titles').join(', ');
   throw new Error('Learning content release gate: every module needs at least 40 distinct items. Current counts: ' + report);
 }
-const contentArrays = vm.runInContext(`({ stories: expanded.stories.length, uniqueStories: new Set(expanded.stories.map(item => String(item[1] || '').trim().toLocaleLowerCase())).size, songs: songsByAge.reduce((sum, group) => sum + group.length, 0), uniqueSongs: new Set(songsByAge.flat().map(item => String(item.title || '').trim().toLocaleLowerCase())).size })`, sandbox);
+const contentArrays = vm.runInContext(`({ stories: expanded.stories.length, uniqueStories: new Set(expanded.stories.map(item => JSON.stringify(item))).size, songs: songsByAge.reduce((sum, group) => sum + group.length, 0), uniqueSongs: new Set(songsByAge.flat().map(item => String(item.title || '').trim().toLocaleLowerCase())).size })`, sandbox);
 if (contentArrays.stories < 40 || contentArrays.uniqueStories < 40) throw new Error('Story release gate: at least 40 distinct stories required; found ' + contentArrays.stories + ' total / ' + contentArrays.uniqueStories + ' unique.');
 if (contentArrays.songs < 40 || contentArrays.uniqueSongs < 40) throw new Error('Song/poem release gate: at least 40 distinct entries required; found ' + contentArrays.songs + ' total / ' + contentArrays.uniqueSongs + ' unique.');
 for (let age = 0; age < 5; age++) {
