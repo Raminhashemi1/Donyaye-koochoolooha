@@ -79,6 +79,7 @@ vm.createContext(sandbox);
 vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
 // Exercise three independent family profiles and their child-scoped growth keys.
 for (const [name, band] of [['آرین',0],['رها',2],['نیما',4]]) {
+  if (vm.runInContext('familyProfiles.length', sandbox) > 0) vm.runInContext('prepareNewChild()', sandbox, { timeout: 2000 });
   element('nm').value = name; element('eng').value = name; element('age').value = String(band);
   vm.runInContext('saveProfile()', sandbox, { timeout: 2000 });
 }
