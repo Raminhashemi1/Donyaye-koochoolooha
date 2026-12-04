@@ -4,6 +4,7 @@ import vm from 'node:vm';
 const root = process.cwd();
 const assets = path.join(root, 'app/src/main/assets');
 const html = fs.readFileSync(path.join(assets, 'index.html'), 'utf8');
+if (html.includes('دکمه نصب صدای زبان‌ها') || html.includes('موتور گفتار دستگاه را فعال کنید')) throw new Error('Offline speech UI still asks families to install external TTS data.');
 const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(match => match[1]);
 if (inlineScripts.length < 2) throw new Error('Expected application and PWA scripts.');
 for (const script of inlineScripts) new Function(script);
