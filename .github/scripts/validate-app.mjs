@@ -160,11 +160,18 @@ vm.runInContext(`(() => {
   familyRead();
   return { profiles: familyProfiles.length, active: activeProfile()?.child, childPhoto: activeProfile()?.photo, motherPhoto: motherPhotoData };
 })()`, sandbox, { timeout: 2000 });
-if (vm.runInContext('familyProfiles.length', sandbox) !== 3 ||
-    vm.runInContext('activeProfile()?.child', sandbox) !== 'نیما' ||
-    vm.runInContext('activeProfile()?.photo', sandbox) !== 'data:image/jpeg;base64,TEST_CHILD_PHOTO' ||
-    vm.runInContext('motherPhotoData', sandbox) !== 'data:image/jpeg;base64,TEST_MOTHER_PHOTO') {
-  throw new Error('Family profiles, selected child, or local photos did not survive a simulated process restart.');
+const restoredFamilyState = vm.runInContext(`({
+  count: familyProfiles.length,
+  active: activeProfile()?.child,
+  childPhoto: activeProfile()?.photo,
+  motherPhoto: motherPhotoData,
+  storedActiveId: localStorage.getItem(ACTIVE_STORE),
+  activeId: activeChildId
+})`, sandbox);
+if (restoredFamilyState.count !== 3 || restoredFamilyState.active !== 'نیما' ||
+    restoredFamilyState.childPhoto !== 'data:image/jpeg;base64,TEST_CHILD_PHOTO' ||
+    restoredFamilyState.motherPhoto !== 'data:image/jpeg;base64,TEST_MOTHER_PHOTO') {
+  throw new Error('Family restart restore mismatch: ' + JSON.stringify(restoredFamilyState));
 }
 vm.runInContext(`window.setFamilyPhotoStyle('watercolor'); familyProfiles = []; activeChildId = ''; motherPhotoData = ''; familyRead(); renderFamilyHome();`, sandbox, { timeout: 2000 });
 if (storageData.get('littleWorldPhotoStyle_v1') !== 'watercolor' ||
