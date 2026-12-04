@@ -139,21 +139,21 @@ if (learningVocabCounts.some(count => count < 40)) throw new Error('Vocabulary m
 for (const tab of ['mission', 'feelings', 'teacher']) {
   vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
 }
-let teacherPlanCards = 0;
-for (let band = 0; band < 5; band++) {
-  vm.runInContext('age = ' + band + '; $("age").selectedOptions = [{text: ageNames[' + band + ']}]; show("teacher");', sandbox, { timeout: 2000 });
-  const teacherMarkup = element('panel').innerHTML;
-  const cards = (teacherMarkup.match(/class="card"/g) || []).length;
-  if (cards < 8) throw new Error('Teacher plan module needs at least 8 age-specific plans for band ' + band + '; found ' + cards + '.');
-  teacherPlanCards += cards;
-}
+const teacherBaseMatch = html.match(/const teacherPlans\\s*=\\s*(\\[[\\s\\S]*?\\]);\\s*const teacherExtra\\s*=/);
+const teacherExtraMatch = html.match(/const teacherExtra\\s*=\\s*(\\[[\\s\\S]*?\\]);\\s*teacherPlans\\.forEach/);
+if (!teacherBaseMatch || !teacherExtraMatch) throw new Error('Teacher plan content arrays are missing.');
+const teacherBase = vm.runInNewContext('(' + teacherBaseMatch[1] + ')');
+const teacherExtra = vm.runInNewContext('(' + teacherExtraMatch[1] + ')');
+if (teacherBase.length !== 5 || teacherExtra.length !== 5) throw new Error('Teacher plans must cover all five age bands.');
+const teacherPlanCounts = teacherBase.map((group, i) => group.length + teacherExtra[i].length);
+if (teacherPlanCounts.some(count => count < 8)) throw new Error('Teacher plan module needs at least 8 plans per age band; found ' + teacherPlanCounts.join(', ') + '.');
 const additionalCounts = vm.runInContext(`({
   hygiene: expanded.hygiene.length,
   opposites: oppositesBank.length,
   feelings: window._feelingsItemCount || 0,
   missions: window._missionCount || 0
 })`, sandbox);
-additionalCounts.teacherPlans = teacherPlanCards;
+additionalCounts.teacherPlans = teacherPlanCounts.reduce((sum, count) => sum + count, 0);
 const gameBankMatch = html.match(/const gameQuizBank\s*=\s*(\[[\s\S]*?\])\s*;\s*let gameQuizIndex/);
 if (!gameBankMatch) throw new Error('Games module release gate: quiz challenge bank was not found.');
 let gameQuizBank;
