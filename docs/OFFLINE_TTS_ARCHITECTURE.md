@@ -27,6 +27,6 @@ The currently discoverable public Piper Persian catalog lists Persian models, bu
 - Do not publish a release or claim success until both languages actually play on physical devices.
 
 ## Content and growth roadmap
-- Expand each learning module to at least 25 distinct, age-appropriate activities, avoiding duplicated titles or near-identical prompts.
+- Expand every learning module to at least 40 distinct, age-appropriate items. Modules that benefit from greater depth may contain more than 40. Count only genuinely distinct items (not renamed duplicates or trivial wording variations); each item should include meaningful learning content and an age-appropriate activity. Validate item counts automatically in CI.
 - Replace prose mislabeled as poetry with original metrical children's poems. Each poem must be checked aloud for meter, rhyme, natural diction, and age suitability. Do not reproduce copyrighted poems; use published collections only as research inspiration and cite sources in the app.
 - Add a circular/radial growth visualization based only on recorded observations. Missing observations must be shown as missing, not scored as zero. Keep the report observational and non-diagnostic.
