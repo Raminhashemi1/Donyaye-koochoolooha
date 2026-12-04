@@ -1,0 +1,12 @@
+Donyaye Koochoolooha - Offline Voice Model Credits
+
+The bundled speech engine is TinyAva v2 by Mehdi Allahyari / OncillaAI.
+Model: tiny-ava-v2.onnx
+Voices: Mana (Persian female studio voice), Parisa (Persian female), Maya (American English female).
+Model license: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Required attribution: "Powered by tiny-ava (Mehdi Allahyari / OncillaAI)" and link to https://huggingface.co/mehdi-hf/tiny-ava
+
+The Persian grapheme-to-phoneme assets are persian-g2p-tiny by Mehdi Allahyari, licensed MIT.
+The English phonemizer and lexicon are from tiny-voca by n4ze3m, licensed Apache-2.0.
+The TinyAva Android engine source is from https://github.com/mallahyari/tiny-ava and is licensed Apache-2.0.
+Model and source are downloaded at build time and are intended to run locally on the device after installation. No network connection is required for speech synthesis at runtime.
