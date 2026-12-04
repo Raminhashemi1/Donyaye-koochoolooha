@@ -239,3 +239,11 @@ For every matrix entry, run install, cold start, relaunch, navigation across all
 - A cold-start risk was found in the Android bridge: two separate TextToSpeech instances were created during Activity startup even though both languages are handled by the bundled TinyAva service. MainActivity was changed to defer binding until first explicit speech request and use one bilingual TextToSpeech client.
 - This is a risk-reduction change, not a confirmed root-cause fix. A physical-device crash trace (Samsung Members error report or adb logcat crash buffer) is still required to identify the actual exception.
 - The CI workflow for this change must pass before distributing the candidate. After install, verify cold start before testing speech; then test both languages and airplane mode.
+
+
+### S23 FE cold-start mitigation build verification (2026-12-04)
+- Commit `9109cd3364f255b2635d98599554042363923a8c` defers the Android TextToSpeech client binding until the first explicit speech request and removes the duplicate Persian/English client instances.
+- Commit `22f8619f26c0592122c7bbffcd56ef7e2a82fd68` adds CI source guards to prevent reintroducing eager/dual TTS client initialization.
+- GitHub Actions run 47311099901 completed successfully: asset/navigation validation, Android debug APK build, bundled offline voice asset verification, and artifact upload all passed. Artifact: `Donyaye-Koochoolooha-APK`, 56,304,644 bytes.
+- GitHub Actions run 47311131145 completed successfully with the same checks after the CI guard was added. Artifact: `Donyaye-Koochoolooha-APK`, 56,304,646 bytes.
+- These CI runs verify compilation and packaged voice assets only. They do not prove that the user's launcher crash is fixed, nor establish compatibility across Android devices. Physical S23 FE launch testing and crash trace remain outstanding.
