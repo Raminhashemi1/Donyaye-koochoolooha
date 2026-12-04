@@ -637,12 +637,12 @@ window.checkVoices=function(){
  status.textContent='صداهای فارسی: '+voices.filter(x=>x.lang.toLowerCase().startsWith('fa')).length+' · صداهای انگلیسی: '+voices.filter(x=>x.lang.toLowerCase().startsWith('en')).length;
 };
 function installVoiceData(){
- if(window.AndroidBridge&&typeof window.AndroidBridge.requestInstallTtsData==='function'){
-  window.AndroidBridge.requestInstallTtsData();
-  document.getElementById('voiceStatus').textContent='تنظیمات نصب داده گفتار باز می‌شود؛ صدای فارسی و انگلیسی را نصب کنید.';
+ if(window.AndroidBridge&&typeof window.AndroidBridge.getSpeechStatus==='function'){
+  window.checkVoices();
+  document.getElementById('voiceStatus').textContent='صدای زنانه فارسی و انگلیسی همراه خود برنامه نصب می‌شود؛ بسته صوتی یا نرم‌افزار جداگانه لازم نیست. برای آزمایش، نمونه صدا را در تنظیمات پخش کنید.';
   return;
  }
- document.getElementById('voiceStatus').textContent='اتصال اندروید پیدا نشد؛ نسخه جدید APK را نصب کنید.';
+ document.getElementById('voiceStatus').textContent='برای استفاده از صدای آفلاین، نسخه اندروید برنامه را نصب کنید.';
 }
 if ('serviceWorker' in navigator && location.protocol!=='file:') {
  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
