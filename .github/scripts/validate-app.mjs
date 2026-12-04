@@ -9,7 +9,7 @@ if (inlineScripts.length < 2) throw new Error('Expected application and PWA scri
 for (const script of inlineScripts) new Function(script);
 const nav = (html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/i) || [])[1] || '';
 const tabs = [...nav.matchAll(/onclick="show\('([^']+)'\)"/g)].map(match => match[1]);
-const expectedTabs = ['mission','feelings','learn','stories','opposites','grow','hygiene','independence','songs','print','teacher','science','math','language','movement','social','safety','art','growth','games','sources','privacy'];
+const expectedTabs = ['mission','feelings','learn','stories','opposites','grow','hygiene','independence','songs','print','teacher','science','math','language','alphabet','movement','social','safety','art','growth','games','sources','privacy'];
 const missingTabs = expectedTabs.filter(tab => !tabs.includes(tab));
 if (missingTabs.length) throw new Error('Missing tabs: ' + missingTabs.join(', '));
 for (const symbol of ['ageNames','ageWays','indices','currentModule','cleanName','printDocument','clearLocalData']) {
@@ -77,6 +77,15 @@ const sandbox = {
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
+vm.runInContext("show('alphabet')", sandbox, { timeout: 3000 });
+let alphabetMarkup = element('panel').innerHTML;
+if ((alphabetMarkup.match(/class="card alphabet-card"/g) || []).length !== 33) throw new Error('Persian alphabet must render 33 teaching cards (including the separate آ lesson).');
+if (!alphabetMarkup.includes('مرغ') || !alphabetMarkup.includes('🍎') || !alphabetMarkup.includes('صدای حرف')) throw new Error('Persian alphabet picture examples or pronunciation controls are missing.');
+vm.runInContext("window.alphabetLang='en'; window.drawAlphabet()", sandbox, { timeout: 3000 });
+alphabetMarkup = element('panel').innerHTML;
+if ((alphabetMarkup.match(/class="card alphabet-card"/g) || []).length !== 26) throw new Error('English alphabet must render all 26 letters.');
+if (!alphabetMarkup.includes('Apple') || !alphabetMarkup.includes('صدای مثال')) throw new Error('English alphabet picture examples or pronunciation controls are missing.');
+
 // Exercise three independent family profiles and their child-scoped growth keys.
 for (const [name, band] of [['آرین',0],['رها',2],['نیما',4]]) {
   if (vm.runInContext('familyProfiles.length', sandbox) > 0) vm.runInContext('prepareNewChild()', sandbox, { timeout: 2000 });
