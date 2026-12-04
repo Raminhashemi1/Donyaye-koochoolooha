@@ -514,7 +514,7 @@ const en=['zero','one','two','three','four','five','six','seven','eight','nine',
 const ex=['هیچ سیبی','یک سیب','دو سیب','سه سیب','چهار سیب','پنج سیب','شش ستاره','هفت ماهی','هشت توپ','نه گل','ده قلب'];
 speak(kind===1?en[index]:kind===2?ex[index]:fa[index],kind===1?'en-US':'fa-IR');
 };
-function showExpanded(tab){let arr=expanded[tab];if(!arr)return false;/* Keep expanded activities in non-overlapping age-band pools; math has its own age-banded sequence. */if(tab!=='math')arr=arr.filter((item,index)=>index%5===age);if(!arr.length)return false;let i=(indices[tab]||0)%arr.length,x=arr[i];let [icon,title,en,pron,fa,enText,activity,worksheet]=x;
+function showExpanded(tab){let arr=expanded[tab];if(!arr)return false;/* Songs retain their authored age-bank boundaries; other expanded activities use separate age pools. */if(tab==='songs'){let start=songsByAge.slice(0,age).reduce((sum,group)=>sum+group.length,0);arr=arr.slice(start,start+songsByAge[age].length);}else if(tab!=='math')arr=arr.filter((item,index)=>index%5===age);if(!arr.length)return false;let i=(indices[tab]||0)%arr.length,x=arr[i];let [icon,title,en,pron,fa,enText,activity,worksheet]=x;
 if(tab==='math'){
 const nums=[
 ['۰','صفر','Zero','هیچ سیبی','—','Zero means none.'],
