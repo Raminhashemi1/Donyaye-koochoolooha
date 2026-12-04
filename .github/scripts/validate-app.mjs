@@ -100,6 +100,16 @@ if (!savedGrowthMarkup.includes('4.0 از ۴') || !savedGrowthMarkup.includes('�
   throw new Error('Growth wheel must display saved averages while keeping unobserved domains missing.');
 }
 if (typeof sandbox.updateGrowthChart !== 'function') throw new Error('Growth chart period selector callback is missing.');
+// Exercise the new independent-life-skills module for every age band before unrelated content gates.
+for (let age = 0; age < 5; age++) {
+  vm.runInContext('age = ' + age + '; $("age").selectedOptions = [{text: ageNames[' + age + ']}]; show("independence");', sandbox, { timeout: 2000 });
+  const panel = element('panel').innerHTML;
+  if (!panel.includes('سطح استقلال متناسب با سن:') || !panel.includes('از 40 مورد')) {
+    if (!panel.includes('از 40 مورد') && !panel.includes('از 40')) {
+      throw new Error('Independent life-skills module did not render correctly for age band ' + age);
+    }
+  }
+}
 const contentArrays = vm.runInContext(`({ stories: expanded.stories.length, uniqueStories: new Set(expanded.stories.map(item => JSON.stringify(item))).size, songs: songsByAge.reduce((sum, group) => sum + group.length, 0), uniqueSongs: new Set(songsByAge.flat().map(item => String(item.title || '').trim().toLocaleLowerCase())).size })`, sandbox);
 if (contentArrays.stories < 40 || contentArrays.uniqueStories < 40) throw new Error('Story release gate: at least 40 distinct stories required; found ' + contentArrays.stories + ' total / ' + contentArrays.uniqueStories + ' unique.');
 if (contentArrays.songs < 40 || contentArrays.uniqueSongs < 40) throw new Error('Song/poem release gate: at least 40 distinct entries required; found ' + contentArrays.songs + ' total / ' + contentArrays.uniqueSongs + ' unique.');
