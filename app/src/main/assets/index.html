@@ -926,7 +926,7 @@ window.startGame=function(type){let area=$('gameArea'),data={
  <section class="print-page"><h3>۴. چرخه رشد گیاه | Plant Life Cycle</h3><div class="pic">🌰　🌱　🌿　🌼</div><p>Seed — Sprout — Young plant — Flower</p><p>${age<2?'تصویرها را از راست به چپ ببینید و نام ببرید.':'مراحل رشد را به ترتیب شماره‌گذاری کن و نیازهای گیاه را نام ببر.'}</p><p>آب: □　 نور: □　 خاک: □</p><div class="draw-box">یک گیاه بکش و بخش‌های آن را نشان بده</div></section>
  <section class="print-page"><h3>۵. چرخه زندگی جانوران | Animal Life Cycles</h3><div class="pic">🥚　🐛　🟤　🦋</div><p>تخم — لارو — شفیره — پروانه</p><p class="en">Egg — Larva — Pupa — Butterfly</p><div class="pic">🥚　🐟　🐸　🐸</div><p>تخم — بچه‌قورباغه — قورباغه جوان — قورباغه بالغ</p><p class="en">Eggs — Tadpole — Young frog — Adult frog</p><p>${age<2?'تصویرها را با بزرگسال ببینید و نام ببرید.':'مراحل هر چرخه را به ترتیب شماره‌گذاری کن و تفاوت دو چرخه را بگو.'}</p><div class="draw-box">یک جانور و چرخه زندگی آن را نقاشی کن</div></section>
  <section class="print-page"><h3>۶. متضادها | Opposites</h3><p>بزرگ / کوچک　　گرم / سرد　　بالا / پایین　　روز / شب</p><p>${age<2?'دو تصویر متضاد را کنار هم ببینید و نام ببرید.':'برای هر واژه، متضاد آن را بنویس یا به تصویر وصل کن.'}</p><p>تمیز: ............　 پر: ............　 سریع: ............</p><div class="draw-box">دو چیز متضاد بکش</div></section>
- <button class="noPrint" onclick="printDocument()">🖨 چاپ بسته / ذخیره PDF</button></div>`;return;}originalShow(tab);finishModuleView(tab);
+ <button class="noPrint" onclick="printDocument()">🖨 چاپ بسته / ذخیره PDF</button></div>`;finishModuleView(tab);return;}originalShow(tab);finishModuleView(tab);
 };
 
 
