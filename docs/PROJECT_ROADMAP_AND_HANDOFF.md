@@ -165,3 +165,11 @@ This audit supersedes earlier interim notes in this file that mention a 20-story
 - Fully Persian-calendar date-entry controls if native Gregorian date/month pickers are not acceptable.
 
 Do not distribute the current CI artifact as a final release until these remaining gates are completed. It is an internal build candidate only.
+
+
+## Alphabet learning module — 2026-12-04
+- Added a dedicated main-navigation module for Persian and English letter learning.
+- Persian bank: 32 alphabet letters plus a separate instructional card for آ (33 cards total); English bank: all 26 letters.
+- Every card shows a letter, pronunciation guide, example word, and pictorial emoji; separate buttons speak the letter and example using the existing app speech bridge (`fa-IR` / `en-US`).
+- The CI validator now checks the new navigation tab, all 33 Persian teaching cards, all 26 English cards, picture examples, and speech controls.
+- The module is age-independent at the moment; future improvement could introduce age-specific letter order and phonics exercises. Real-device speech/listening tests remain required.
