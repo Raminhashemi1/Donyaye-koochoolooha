@@ -1035,7 +1035,7 @@ window.checkVoices=function(){
  status.textContent='صداهای فارسی: '+voices.filter(x=>x.lang.toLowerCase().startsWith('fa')).length+' · صداهای انگلیسی: '+voices.filter(x=>x.lang.toLowerCase().startsWith('en')).length;
 };
 window.onNativeSpeechStatus=function(state){
- const messages={queued:'درخواست گفتار ثبت شد؛ موتور آفلاین در حال آماده‌سازی است.',initializing:'موتور صدای آفلاین در حال راه‌اندازی است.',ready:'موتور صدای آفلاین آماده است؛ هنوز پخش شروع نشده است.',started:'🔊 پخش واقعی صدا آغاز شد.',done:'پخش صدا تمام شد.',engine_error:'راه‌اندازی موتور صوتی ناموفق بود؛ صدایی پخش نشد.',synthesis_error:'مدل صوتی نتوانست این متن را تولید کند؛ صدایی پخش نشد.',language_error:'مدل صوتی این زبان در موتور داخلی موجود نیست.'};
+ const messages={queued:'درخواست گفتار ثبت شد؛ موتور آفلاین در حال آماده‌سازی است.',initializing:'موتور صدای آفلاین در حال راه‌اندازی است.',ready:'موتور صدای آفلاین آماده است؛ هنوز پخش شروع نشده است.',started:'🔊 پخش واقعی صدا آغاز شد.',done:'پخش صدا تمام شد.',engine_error:'راه‌اندازی موتور صوتی ناموفق بود؛ صدایی پخش نشد.',synthesis_error:'مدل صوتی نتوانست این متن را تولید کند؛ صدایی پخش نشد.',language_error:'مدل صوتی این زبان در موتور داخلی موجود نیست.',voice_missing:'صدای زنانه همراه برنامه برای این زبان پیدا نشد؛ پخش انجام نشد.'};
  const message=messages[state]||'وضعیت صدا: '+state;const el=document.getElementById('status');if(el)el.textContent=message;const voice=document.getElementById('voiceStatus');if(voice)voice.textContent=message;
 };
 function installVoiceData(){
