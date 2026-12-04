@@ -29,6 +29,23 @@ const androidManifest = fs.readFileSync(path.join(root, 'app/src/main/AndroidMan
 const activity = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/MainActivity.java'), 'utf8');
 for (const marker of ['.MainActivity', 'FileProvider', '@xml/file_paths']) if (!androidManifest.includes(marker)) throw new Error('Android manifest missing: ' + marker);
 for (const marker of ['AndroidBridge', 'createPrintDocumentAdapter', 'onShowFileChooser', 'shareJson']) if (!activity.includes(marker)) throw new Error('Android activity missing: ' + marker);
+const appGradle = fs.readFileSync(path.join(root, 'app/build.gradle'), 'utf8');
+for (const marker of ['downloadTinyAvaAssets', 'tiny-ava-v2.onnx', 'g2p_encoder.onnx', 'g2p_decoder.onnx', 'lexicon_en.tsv', 'onnxruntime-android']) {
+  if (!appGradle.includes(marker)) throw new Error('Offline speech build configuration missing: ' + marker);
+}
+for (const marker of ['.tts.TinyAvaApp', '.tts.TinyAvaTtsService', 'android.permission.BIND_TEXT_SERVICE']) {
+  if (!androidManifest.includes(marker)) throw new Error('Offline TTS manifest registration missing: ' + marker);
+}
+const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaTtsService.kt'), 'utf8');
+for (const marker of ['TextToSpeechService', 'parisaVoice', 'manaVoice', 'mayaVoice', 'synthesizeSentence']) {
+  if (!speechService.includes(marker)) throw new Error('Offline bilingual voice service missing: ' + marker);
+}
+for (const marker of ['setPersianVoice', 'getPackageName()', 'TinyAvaTtsService']) {
+  if (!activity.includes(marker)) throw new Error('MainActivity offline speech bridge missing: ' + marker);
+}
+for (const marker of ['persianVoice', 'previewVoice', 'شنیدن نمونه فارسی', 'شنیدن نمونه انگلیسی']) {
+  if (!html.includes(marker)) throw new Error('Voice settings UI missing: ' + marker);
+}
 const elementMap = new Map();
 function element(id) {
   if (!elementMap.has(id)) elementMap.set(id, {
