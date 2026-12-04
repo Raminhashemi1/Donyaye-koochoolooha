@@ -44,6 +44,7 @@ for (const marker of ['.tts.TinyAvaApp', '.tts.TinyAvaTtsService', 'android.perm
 }
 const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaTtsService.kt'), 'utf8');
 const speechApp = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaApp.kt'), 'utf8');
+const speechNormalizer = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/engine/PersianTextNormalizer.kt'), 'utf8');
 for (const marker of ['TextToSpeechService', 'parisaVoice', 'manaVoice', 'mayaVoice', 'synthesizeSentence',
   'ageBandPauseMs', 'agePitchRange', 'streamAgeAdjustedPause']) {
   if (!speechService.includes(marker)) throw new Error('Offline bilingual voice service missing: ' + marker);
@@ -51,6 +52,7 @@ for (const marker of ['TextToSpeechService', 'parisaVoice', 'manaVoice', 'mayaVo
 for (const marker of ['speechAgeBand', 'setSpeechAgeBand']) {
   if (!speechApp.includes(marker)) throw new Error('Age-aware speech application state missing: ' + marker);
 }
+if (!speechNormalizer.includes('(?<=[.!؟?…؛;][')) throw new Error('Semicolon line breaks are not converted into age-adjusted speech pauses.');
 if (!html.includes('setSpeechAgeBand(age)')) throw new Error('The active child age band is not sent to native speech.');
 for (const marker of ['setPersianVoice', 'setSpeechRate', 'setSpeechAgeBand', 'getPackageName()', 'getSpeechStatus']) {
   if (!activity.includes(marker)) throw new Error('MainActivity offline speech bridge missing: ' + marker);
