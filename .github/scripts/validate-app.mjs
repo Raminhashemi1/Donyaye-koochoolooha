@@ -40,7 +40,7 @@ const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/don
 for (const marker of ['TextToSpeechService', 'parisaVoice', 'manaVoice', 'mayaVoice', 'synthesizeSentence']) {
   if (!speechService.includes(marker)) throw new Error('Offline bilingual voice service missing: ' + marker);
 }
-for (const marker of ['setPersianVoice', 'getPackageName()', 'TinyAvaTtsService']) {
+for (const marker of ['setPersianVoice', 'getPackageName()', 'getSpeechStatus']) {
   if (!activity.includes(marker)) throw new Error('MainActivity offline speech bridge missing: ' + marker);
 }
 for (const marker of ['persianVoice', 'previewVoice', 'شنیدن نمونه فارسی', 'شنیدن نمونه انگلیسی']) {
