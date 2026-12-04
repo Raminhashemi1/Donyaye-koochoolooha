@@ -173,3 +173,18 @@ Do not distribute the current CI artifact as a final release until these remaini
 - Every card shows a letter, pronunciation guide, example word, and pictorial emoji; separate buttons speak the letter and example using the existing app speech bridge (`fa-IR` / `en-US`).
 - The CI validator now checks the new navigation tab, all 33 Persian teaching cards, all 26 English cards, picture examples, and speech controls.
 - The module is age-independent at the moment; future improvement could introduce age-specific letter order and phonics exercises. Real-device speech/listening tests remain required.
+
+
+## Follow-up implementation — 2026-12-04
+
+### Rendered poem-bank correction
+- A source-level audit compared the poem data used by the CI count with the data actually displayed by the poem carousel.
+- The CI source bank contained 41 entries (8, 8, 8, 8, 9 across the five age bands), but the visible carousel used a separate 12-item hard-coded list. This meant the earlier 40-item count did not prove the user-facing module contained 40 poems.
+- Corrected the carousel to render directly from the five age-banded source banks. It now exposes all 41 entries rather than a separate 12-item subset.
+- The 36 additional entries had their English lyric lines incorrectly repeated in the field labelled as approximate Persian pronunciation. Those unverified phonetic labels are now omitted; verified Persian-script phonetic guides remain available for the five original entries.
+- CI now checks the source bank and rendered bank independently, requires at least eight entries in each of the five age bands, checks parallel Persian/English line structure, rejects invalid pronunciation labels, and smoke-tests the first and last rendered poem.
+- Updated speech diagnostics to identify TinyAva rather than the obsolete AvaCore name, and updated the playback status to identify the bundled offline narrator.
+
+### Current verification boundary
+- These are source-level corrections and automated release gates. They do not replace human review of meter/rhyme or physical Android listening tests.
+- The latest candidate remains a debug APK until the updated CI build passes and the physical-device airplane-mode checks are completed.
