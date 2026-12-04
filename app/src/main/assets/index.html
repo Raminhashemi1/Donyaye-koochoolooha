@@ -692,8 +692,8 @@ function familyRead(){try{familyProfiles=JSON.parse(localStorage.getItem(FAMILY_
 function familyWrite(){try{localStorage.setItem(FAMILY_STORE,JSON.stringify(familyProfiles));if(activeChildId)localStorage.setItem(ACTIVE_STORE,activeChildId);else localStorage.removeItem(ACTIVE_STORE);if(familyProfiles.length)localStorage.setItem('littleWorldProfile',JSON.stringify({child,childEn,age}));else localStorage.removeItem('littleWorldProfile');return true;}catch(e){alert('فضای ذخیره‌سازی عکس‌ها یا پروفایل‌ها کافی نیست. یک عکس کوچک‌تر انتخاب کنید.');return false;}}
 function activeProfile(){return familyProfiles.find(p=>p.id===activeChildId)||null;}
 function renderFamilyHome(){const p=activeProfile(),mi=$('motherPortrait'),mp=$('motherPlaceholder'),ci=$('childPortrait'),cp=$('childPlaceholder');
- if(mi&&motherPhotoData){mi.src=motherPhotoData;mi.hidden=false;mp.hidden=true;}else if(mi){mi.removeAttribute('src');mi.hidden=true;mp.hidden=false;}
- if(ci&&p&&p.photo){ci.src=p.photo;ci.hidden=false;cp.hidden=true;}else if(ci){ci.removeAttribute('src');ci.hidden=true;cp.hidden=false;}
+ if(mi&&motherPhotoData){mi.src=motherPhotoData;mi.hidden=false;mp.hidden=true;}else if(mi){mi.src='';mi.hidden=true;mp.hidden=false;}
+ if(ci&&p&&p.photo){ci.src=p.photo;ci.hidden=false;cp.hidden=true;}else if(ci){ci.src='';ci.hidden=true;cp.hidden=false;}
  if($('childPortraitName'))$('childPortraitName').textContent=p?.child||'فرزند';
  const list=$('familyPeople');if(list)list.innerHTML=familyProfiles.map(x=>'<button type="button" class="'+(x.id===activeChildId?'active':'')+'" onclick="switchChildProfile(\''+x.id.replace(/[^a-zA-Z0-9_-]/g,'')+'\')">'+(x.id===activeChildId?'✓ ':'')+safeText(x.child)+' · '+safeText(ageNames[Math.max(0,Math.min(4,Number(x.age)||0))])+'</button>').join('');
  const style=localStorage.getItem('littleWorldPhotoStyle_v1')||'natural';if($('familyPhotoStyle'))$('familyPhotoStyle').value=style;applyFamilyPhotoStyle(style);}
