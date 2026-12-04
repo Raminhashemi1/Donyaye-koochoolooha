@@ -35,28 +35,65 @@ android {
 }
 
 def tinyAvaAssets = [
-    'models/tiny-ava-v2.onnx': 'https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/tiny-ava-v2.onnx',
-    'models/g2p_encoder.onnx': 'https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/g2p_encoder.onnx',
-    'models/g2p_decoder.onnx': 'https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/g2p_decoder.onnx',
-    'models/en/lexicon_en.tsv': 'https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/en/lexicon_en.tsv'
+    'models/tiny-ava-v2.onnx': [
+        url: 'https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/tiny-ava-v2.onnx',
+        sha256: 'ee49d4f51882cd7acbcd28ce7ace570e47897018d03db410b6b883bcc818bed2'
+    ],
+    'models/g2p_encoder.onnx': [
+        url: 'https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/g2p_encoder.onnx',
+        sha256: 'aa22db88525e657f1c1d44ba55ebb1e7e08d8693dcc6a5a22a5c053b518a600f'
+    ],
+    'models/g2p_decoder.onnx': [
+        url: 'https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/g2p_decoder.onnx',
+        sha256: '8d6635098a78d9c3c6af4fb0d01f7b6a5f3d4396fc10b0e61959b384c237a4bc'
+    ],
+    'models/en/lexicon_en.tsv': [
+        url: 'https://raw.githubusercontent.com/mallahyari/tiny-ava/main/android-app/app/src/main/assets/models/en/lexicon_en.tsv',
+        sha256: '3fc930345c6b3cabc533981c4b212fa309eec83913fcdbd42919338270d64b06'
+    ]
 ]
+
+def sha256Of = { File source ->
+    java.security.MessageDigest.getInstance('SHA-256').digest(source.bytes).encodeHex().toString()
+}
 
 tasks.register('downloadTinyAvaAssets') {
     outputs.files(tinyAvaAssets.keySet().collect { file("src/main/assets/" + it) })
     doLast {
-        tinyAvaAssets.each { relativePath, sourceUrl ->
+        tinyAvaAssets.each { relativePath, asset ->
             def destination = file("src/main/assets/" + relativePath)
             if (!destination.parentFile.exists()) destination.parentFile.mkdirs()
-            if (!destination.exists() || destination.length() == 0L) {
+
+            if (destination.exists() && sha256Of(destination) != asset.sha256) {
+                logger.lifecycle("Replacing TinyAva asset with unexpected checksum: " + relativePath)
+                destination.delete()
+            }
+
+            if (!destination.exists()) {
                 def temporary = file(destination.absolutePath + '.download')
-                new URL(sourceUrl).withInputStream { input ->
+                if (temporary.exists()) temporary.delete()
+                new URL(asset.url).withInputStream { input ->
                     temporary.withOutputStream { output -> output << input }
                 }
                 if (!temporary.exists() || temporary.length() < 1024L) {
-                    throw new GradleException("TinyAva model download failed: " + relativePath)
+                    temporary.delete()
+                    throw new GradleException("TinyAva asset download failed: " + relativePath)
                 }
-                if (destination.exists()) destination.delete()
-                if (!temporary.renameTo(destination)) throw new GradleException("Cannot install model asset: " + relativePath)
+                def actualSha256 = sha256Of(temporary)
+                if (actualSha256 != asset.sha256) {
+                    temporary.delete()
+                    throw new GradleException("TinyAva asset checksum mismatch for " + relativePath +
+                        "; expected " + asset.sha256 + " but received " + actualSha256)
+                }
+                if (!temporary.renameTo(destination)) {
+                    temporary.delete()
+                    throw new GradleException("Cannot install verified TinyAva asset: " + relativePath)
+                }
+            }
+
+            def finalSha256 = sha256Of(destination)
+            if (finalSha256 != asset.sha256) {
+                throw new GradleException("TinyAva asset verification failed after installation: " + relativePath)
             }
         }
     }
