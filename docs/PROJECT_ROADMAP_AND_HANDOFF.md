@@ -196,3 +196,10 @@ Do not distribute the current CI artifact as a final release until these remaini
 - The speech engine inserts silence between synthesized sentences and applies the age-adjusted pitch range without changing the saved parent voice preferences.
 - CI now checks that age-band routing, pause insertion, and pitch-range adjustment remain wired into the native service.
 - This is a source/build-level implementation. Listening tests on real Android hardware are still needed to judge whether each age profile sounds natural and appropriately paced.
+
+
+### Offline-only release hardening — 2026-12-04
+- Removed the unused Android action that opened the system screen for installing external TTS voice data. The bundled TinyAva service is the app's Android TTS engine.
+- Updated speech diagnostics to use the TinyAva name consistently and removed stale UI instructions that told families to install external speech data.
+- Added CI checks that fail if the Android manifest requests the INTERNET permission or if the Android bridge reintroduces the external TTS data-install action.
+- This verifies the Android package's permission declaration and integration source. It does not substitute for airplane-mode testing on a physical phone.
