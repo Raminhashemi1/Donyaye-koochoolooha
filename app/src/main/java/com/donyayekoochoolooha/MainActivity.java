@@ -32,12 +32,12 @@ public class MainActivity extends Activity {
     private static final int FILE_PICKER_REQUEST = 2011;
     private WebView webView;
     private ValueCallback<Uri[]> filePathCallback;
+    // Lazy single bilingual TTS instance: do not bind speech services during cold start.
     private TextToSpeech textToSpeech;
-    private TextToSpeech englishToSpeech;
     private volatile boolean ttsReady = false;
     private volatile boolean ttsFailed = false;
-    private volatile boolean englishTtsReady = false;
-    private volatile boolean englishTtsFailed = false;
+    private volatile boolean ttsInitializing = false;
+    private volatile float speechRate = 1.0f;
     private String pendingSpeech;
     private String pendingLanguage;
 
@@ -66,20 +66,7 @@ public class MainActivity extends Activity {
             settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         }
 
-        textToSpeech = new TextToSpeech(this, status -> {
-            ttsReady = status == TextToSpeech.SUCCESS;
-            ttsFailed = !ttsReady;
-            android.util.Log.i("LittleWorldTTS", "TinyAva Persian TTS init status=" + status);
-            flushPendingSpeech();
-        }, getPackageName());
-
-        // Both Persian and English are synthesized by the bundled TinyAva engine.
-        englishToSpeech = new TextToSpeech(this, status -> {
-            englishTtsReady = status == TextToSpeech.SUCCESS;
-            englishTtsFailed = !englishTtsReady;
-            android.util.Log.i("LittleWorldTTS", "TinyAva English init status=" + status);
-            flushPendingSpeech();
-        }, getPackageName());
+        // TTS is initialized only after the user requests speech, not during app launch.
 
         webView.addJavascriptInterface(new AppBridge(), "AndroidBridge");
         webView.setWebViewClient(new WebViewClient() {
@@ -163,13 +150,7 @@ public class MainActivity extends Activity {
             ttsReady = false;
             ttsFailed = true;
         }
-        if (englishToSpeech != null) {
-            englishToSpeech.stop();
-            englishToSpeech.shutdown();
-            englishToSpeech = null;
-            englishTtsReady = false;
-            englishTtsFailed = true;
-        }
+        ttsInitializing = false;
         if (webView != null) {
             webView.removeJavascriptInterface("AndroidBridge");
             webView.stopLoading();
@@ -184,18 +165,13 @@ public class MainActivity extends Activity {
         public boolean speakText(String text, String languageTag) {
             if (text == null || text.trim().isEmpty()) return false;
             String language = languageTag == null ? "fa-IR" : languageTag;
-            boolean english = language.toLowerCase(Locale.ROOT).startsWith("en");
-            boolean ready = english ? englishTtsReady : ttsReady;
-            boolean failed = english ? englishTtsFailed : ttsFailed;
-            if (failed) return false;
-            if (!ready) {
-                synchronized (AppBridge.class) {
-                    pendingSpeech = text;
-                    pendingLanguage = language;
-                }
-                return true;
+            if (ttsFailed) return false;
+            synchronized (AppBridge.class) {
+                pendingSpeech = text;
+                pendingLanguage = language;
             }
-            speakNative(text, language);
+            ensureTtsInitialized();
+            if (ttsReady) flushPendingSpeech();
             return true;
         }
 
@@ -212,9 +188,9 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setSpeechRate(float rate) {
             float safeRate = Math.max(0.65f, Math.min(1.15f, rate));
+            speechRate = safeRate;
             runOnUiThread(() -> {
                 if (textToSpeech != null && ttsReady) textToSpeech.setSpeechRate(safeRate);
-                if (englishToSpeech != null && englishTtsReady) englishToSpeech.setSpeechRate(safeRate);
             });
         }
 
@@ -240,8 +216,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getSpeechStatus() {
-            if (ttsReady && englishTtsReady && textToSpeech != null && englishToSpeech != null) return "ready";
-            return (ttsFailed || englishTtsFailed) ? "unavailable" : "initializing";
+            if (ttsReady && textToSpeech != null) return "ready";
+            return ttsFailed ? "unavailable" : "initializing";
         }
 
         @JavascriptInterface
@@ -252,7 +228,6 @@ public class MainActivity extends Activity {
             }
             runOnUiThread(() -> {
                 if (textToSpeech != null) textToSpeech.stop();
-                if (englishToSpeech != null) englishToSpeech.stop();
             });
         }
 
@@ -280,13 +255,37 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void ensureTtsInitialized() {
+        runOnUiThread(() -> {
+            if (ttsInitializing || ttsReady || ttsFailed || isFinishing() || isDestroyed()) return;
+            ttsInitializing = true;
+            try {
+                textToSpeech = new TextToSpeech(MainActivity.this, status -> {
+                    ttsInitializing = false;
+                    ttsReady = status == TextToSpeech.SUCCESS;
+                    ttsFailed = !ttsReady;
+                    android.util.Log.i("LittleWorldTTS", "TinyAva lazy init status=" + status);
+                    if (ttsReady) {
+                        textToSpeech.setSpeechRate(speechRate);
+                        flushPendingSpeech();
+                    } else {
+                        android.util.Log.e("LittleWorldTTS", "Bundled TinyAva TTS initialization failed: " + status);
+                    }
+                }, getPackageName());
+            } catch (Throwable error) {
+                ttsInitializing = false;
+                ttsFailed = true;
+                android.util.Log.e("LittleWorldTTS", "Could not initialize bundled TinyAva TTS", error);
+            }
+        });
+    }
+
     private void flushPendingSpeech() {
         String queuedText;
         String queuedLanguage;
         synchronized (AppBridge.class) {
             if (pendingSpeech == null) return;
-            boolean english = pendingLanguage != null && pendingLanguage.toLowerCase(Locale.ROOT).startsWith("en");
-            if (english ? !englishTtsReady : !ttsReady) return;
+            if (!ttsReady || textToSpeech == null) return;
             queuedText = pendingSpeech;
             queuedLanguage = pendingLanguage;
             pendingSpeech = null;
@@ -298,16 +297,15 @@ public class MainActivity extends Activity {
     private void speakNative(String text, String languageTag) {
         runOnUiThread(() -> {
             if (isFinishing()) return;
-            boolean english = languageTag != null && languageTag.toLowerCase(Locale.ROOT).startsWith("en");
-            TextToSpeech engine = english ? englishToSpeech : textToSpeech;
-            boolean ready = english ? englishTtsReady : ttsReady;
-            if (engine == null || !ready) return;
+            TextToSpeech engine = textToSpeech;
+            if (engine == null || !ttsReady) return;
             try {
+                engine.setSpeechRate(speechRate);
                 Locale locale = Locale.forLanguageTag(languageTag == null ? "fa-IR" : languageTag);
                 int availability = engine.setLanguage(locale);
                 android.util.Log.i("LittleWorldTTS", "TinyAva" + " setLanguage(" + locale + ")=" + availability);
                 if (availability == TextToSpeech.LANG_MISSING_DATA || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    String languageName = english ? "انگلیسی" : "فارسی";
+                    String languageName = languageTag != null && languageTag.toLowerCase(Locale.ROOT).startsWith("en") ? "انگلیسی" : "فارسی";
                     Toast.makeText(MainActivity.this,
                             "صدای " + languageName + " در موتور انتخاب‌شده نصب یا پشتیبانی نمی‌شود. موتور گفتار دستگاه و داده زبان را بررسی کنید.",
                             Toast.LENGTH_LONG).show();
@@ -315,7 +313,7 @@ public class MainActivity extends Activity {
                 }
                 int result;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                    result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "little-world-" + (english ? "english" : "persian"));
+                    result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "little-world-" + (languageTag != null && languageTag.toLowerCase(Locale.ROOT).startsWith("en") ? "english" : "persian"));
                 } else {
                     //noinspection deprecation
                     result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null);
