@@ -138,10 +138,17 @@ if (!storageData.has('littleWorldFamilyProfiles_v1') || !storageData.has('little
 const inventory = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, items.length]))`, sandbox);
 const requiredLearningModules = ['science','math','language','movement','social','safety','art','hygiene','independence'];
 const moduleUniqueness = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, new Set(items.map(item => String(item[1] || '').trim().toLocaleLowerCase())).size]))`, sandbox);
-const shortModules = requiredLearningModules.filter(key => (inventory[key] || 0) < 40 || (moduleUniqueness[key] || 0) < 40);
+const moduleContentUniqueness = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, new Set(items.map(item => Array.isArray(item) ? item.slice(4, 8).map(value => String(value || '').trim()).join('|').toLocaleLowerCase() : JSON.stringify(item))).size]))`, sandbox);
+const shortModules = requiredLearningModules.filter(key =>
+  (inventory[key] || 0) < 40 ||
+  (moduleUniqueness[key] || 0) < 40 ||
+  (moduleContentUniqueness[key] || 0) < 40
+);
 if (shortModules.length) {
-  const report = shortModules.map(key => key + ': ' + (inventory[key] || 0) + '/40 total, ' + (moduleUniqueness[key] || 0) + '/40 unique titles').join(', ');
-  throw new Error('Learning content release gate: every module needs at least 40 distinct items. Current counts: ' + report);
+  const report = shortModules.map(key => key + ': ' + (inventory[key] || 0) + '/40 total, ' +
+    (moduleUniqueness[key] || 0) + '/40 unique titles, ' +
+    (moduleContentUniqueness[key] || 0) + '/40 unique content/activity records').join(', ');
+  throw new Error('Learning content release gate: every module needs at least 40 distinct items with non-duplicated learning content and activities. Current counts: ' + report);
 }
 // Exercise the illustrated growth wheel with saved and missing observations.
 vm.runInContext("show('growth')", sandbox, { timeout: 3000 });
