@@ -30,6 +30,7 @@ const serviceWorker = fs.readFileSync(path.join(assets, 'sw.js'), 'utf8');
 new Function(serviceWorker);
 const androidManifest = fs.readFileSync(path.join(root, 'app/src/main/AndroidManifest.xml'), 'utf8');
 const activity = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/MainActivity.java'), 'utf8');
+const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaTtsService.kt'), 'utf8');
 for (const marker of ['.MainActivity', 'FileProvider', '@xml/file_paths']) if (!androidManifest.includes(marker)) throw new Error('Android manifest missing: ' + marker);
 if (/android\.permission\.INTERNET/.test(androidManifest)) throw new Error('The Android app must not request internet access for child data or offline speech.');
 if (activity.includes('ACTION_INSTALL_TTS_DATA') || activity.includes('requestInstallTtsData')) throw new Error('Bundled speech must not require external TTS data installation.');
@@ -48,7 +49,7 @@ for (const marker of ['downloadTinyAvaAssets', 'tiny-ava-v2.onnx', 'g2p_encoder.
 for (const marker of ['.tts.TinyAvaApp', '.tts.TinyAvaTtsService', 'android.permission.BIND_TEXT_SERVICE']) {
   if (!androidManifest.includes(marker)) throw new Error('Offline TTS manifest registration missing: ' + marker);
 }
-const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaTtsService.kt'), 'utf8');
+
 const speechApp = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaApp.kt'), 'utf8');
 const speechNormalizer = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/engine/PersianTextNormalizer.kt'), 'utf8');
 for (const marker of ['TextToSpeechService', 'parisaVoice', 'manaVoice', 'mayaVoice', 'synthesizeSentence',
