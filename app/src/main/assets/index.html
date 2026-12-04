@@ -51,7 +51,7 @@ body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:
  <button style="background:#eee7ff" onclick="setTheme('lavender')">🪻 یاسی</button>
  <button style="background:#fff3c9" onclick="setTheme('sunshine')">☀️ آفتابی</button></div></div>
  <div class="setting-row"><label for="moduleSound">🎵 صدای ورود به ماژول</label><select id="moduleSound"><option value="bell">🔔 زنگوله ملایم</option><option value="pop">🫧 حباب شاد</option><option value="xylophone">🎶 زایلوفون</option><option value="off">🔇 بی‌صدا</option></select></div>
- <div class="setting-row"><label for="persianVoice">🎙 صدای گوینده فارسی</label><select id="persianVoice"><option value="MANA">مانا؛ زنانه و طبیعی</option><option value="PARISA">پریسا؛ گرم و آرام</option></select><small>صدای انگلیسی با گوینده زنانه مایا و کاملاً آفلاین پخش می‌شود.</small></div>
+ <div class="setting-row"><label for="persianVoice">🎙 صدای گوینده فارسی</label><select id="persianVoice"><option value="MANA">مانا؛ زنانه و طبیعی</option><option value="PARISA">پریسا؛ گرم و آرام</option></select><button type="button" onclick="previewVoice('fa')">شنیدن نمونه فارسی</button><button type="button" onclick="previewVoice('en')">شنیدن نمونه انگلیسی</button><small>نمونه‌ها با موتور داخلی و بدون اینترنت پخش می‌شوند.</small></div>
  <div class="setting-row"><label for="speechRate">🗣 سرعت گفتار</label><select id="speechRate"><option value="slow">آرام</option><option value="normal">معمولی</option><option value="fast">کمی تندتر</option></select></div>
  <div class="setting-row"><label for="largeText">🔎 اندازه نوشته</label><select id="largeText"><option value="normal">معمولی</option><option value="large">درشت</option><option value="xlarge">خیلی درشت</option></select></div>
  <div class="setting-row"><label for="reduceMotion">✨ حرکت‌های صفحه</label><select id="reduceMotion"><option value="on">حرکت‌های شاد</option><option value="off">حرکت کمتر</option></select></div>
@@ -81,6 +81,7 @@ body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:
 </main>
 <script>
 const $=id=>document.getElementById(id);
+function previewVoice(language){if(!window.AndroidBridge?.speakText){$('status').textContent='پخش صدا فقط در نسخه اندروید در دسترس است.';return;}const selected=$('persianVoice')?.value||'MANA';if(window.AndroidBridge.setPersianVoice)window.AndroidBridge.setPersianVoice(selected);window.AndroidBridge.speakText(language==='en'?'Hello, little friend! Let us learn and play together.':'سلام دوست کوچولو! بیا با هم یاد بگیریم و بازی کنیم.',language==='en'?'en-US':'fa-IR');}
 function toggleSettings(){const d=$('settingsDrawer');if(d)d.classList.toggle('open')}
 function setTheme(theme){if(document.body&&document.body.dataset)document.body.dataset.theme=theme;try{localStorage.setItem('littleWorldTheme',theme)}catch(e){}}
 function saveAppSettings(){const s={sound:$('moduleSound')?.value||'bell',voice:$('persianVoice')?.value||'MANA',rate:$('speechRate')?.value||'normal',text:$('largeText')?.value||'normal',motion:$('reduceMotion')?.value||'on'};try{localStorage.setItem('littleWorldSettings',JSON.stringify(s));localStorage.setItem('littleWorldModuleSound',s.sound)}catch(e){};applyAppSettings(s);if(window.AndroidBridge?.setPersianVoice)window.AndroidBridge.setPersianVoice(s.voice);$('status').textContent='تنظیمات ذخیره شد 🌈';}
