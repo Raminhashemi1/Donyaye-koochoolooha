@@ -19,6 +19,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
@@ -97,7 +98,9 @@ public class MainActivity extends Activity {
                     picker.setType("*/*");
                     picker.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toArray(new String[0]));
                 }
-                picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                picker.putExtra(Intent.EXTRA_LOCAL_ONLY, true);
+                picker.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, false);
+                picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
                 try {
                     startActivityForResult(picker, FILE_PICKER_REQUEST);
                     return true;
@@ -135,6 +138,20 @@ public class MainActivity extends Activity {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode == FILE_PICKER_REQUEST && filePathCallback != null) {
             Uri selected = resultCode == RESULT_OK && data != null ? data.getData() : null;
+            if (selected == null && resultCode == RESULT_OK && data != null && data.getClipData() != null
+                    && data.getClipData().getItemCount() > 0) {
+                selected = data.getClipData().getItemAt(0).getUri();
+            }
+            if (selected != null && data != null
+                    && (data.getFlags() & Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION) != 0) {
+                try {
+                    getContentResolver().takePersistableUriPermission(selected,
+                            data.getFlags() & (Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION));
+                } catch (SecurityException error) {
+                    android.util.Log.w("LittleWorldFiles", "Provider did not grant persistable image access", error);
+                }
+            }
+            android.util.Log.i("LittleWorldFiles", "WebView file selection result=" + resultCode + ", uriSelected=" + (selected != null));
             filePathCallback.onReceiveValue(selected == null ? null : new Uri[]{selected});
             filePathCallback = null;
         }
@@ -232,7 +249,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getSpeechStatus() {
             if (ttsReady && textToSpeech != null) return "ready";
-            return ttsFailed ? "unavailable" : "initializing";
+            return ttsFailed ? "unavailable" : (ttsInitializing ? "initializing" : "not_started");
         }
 
         @JavascriptInterface
@@ -282,8 +299,22 @@ public class MainActivity extends Activity {
                     android.util.Log.i("LittleWorldTTS", "TinyAva lazy init status=" + status);
                     if (ttsReady) {
                         textToSpeech.setSpeechRate(speechRate);
+                        textToSpeech.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                            @Override public void onStart(String utteranceId) { reportSpeechState("started"); }
+                            @Override public void onDone(String utteranceId) { reportSpeechState("done"); }
+                            @Override public void onError(String utteranceId) {
+                                android.util.Log.e("LittleWorldTTS", "Utterance failed: " + utteranceId);
+                                reportSpeechState("synthesis_error");
+                            }
+                            @Override public void onError(String utteranceId, int errorCode) {
+                                android.util.Log.e("LittleWorldTTS", "Utterance failed: " + utteranceId + ", code=" + errorCode);
+                                reportSpeechState("synthesis_error");
+                            }
+                        });
+                        reportSpeechState("ready");
                         flushPendingSpeech();
                     } else {
+                        reportSpeechState("engine_error");
                         android.util.Log.e("LittleWorldTTS", "Bundled TinyAva TTS initialization failed: " + status);
                     }
                 }, getPackageName());
@@ -291,6 +322,14 @@ public class MainActivity extends Activity {
                 ttsInitializing = false;
                 ttsFailed = true;
                 android.util.Log.e("LittleWorldTTS", "Could not initialize bundled TinyAva TTS", error);
+            }
+        });
+    }
+
+    private void reportSpeechState(String state) {
+        runOnUiThread(() -> {
+            if (webView != null) {
+                webView.evaluateJavascript("window.onNativeSpeechStatus && window.onNativeSpeechStatus('" + state + "')", null);
             }
         });
     }
@@ -321,8 +360,9 @@ public class MainActivity extends Activity {
                 android.util.Log.i("LittleWorldTTS", "TinyAva" + " setLanguage(" + locale + ")=" + availability);
                 if (availability == TextToSpeech.LANG_MISSING_DATA || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
                     String languageName = languageTag != null && languageTag.toLowerCase(Locale.ROOT).startsWith("en") ? "انگلیسی" : "فارسی";
+                    reportSpeechState("language_error");
                     Toast.makeText(MainActivity.this,
-                            "صدای " + languageName + " در موتور انتخاب‌شده نصب یا پشتیبانی نمی‌شود. موتور گفتار دستگاه و داده زبان را بررسی کنید.",
+                            "مدل گفتار داخلی برای زبان " + languageName + " در دسترس نیست.",
                             Toast.LENGTH_LONG).show();
                     return;
                 }
@@ -334,10 +374,12 @@ public class MainActivity extends Activity {
                     result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null);
                 }
                 if (result == TextToSpeech.ERROR) {
+                    reportSpeechState("synthesis_error");
                     Toast.makeText(MainActivity.this, "موتور گفتار نتوانست صدا را پخش کند.", Toast.LENGTH_LONG).show();
                 }
             } catch (Exception error) {
                 android.util.Log.e("LittleWorldTTS", "Speech playback failed", error);
+                reportSpeechState("synthesis_error");
                 Toast.makeText(MainActivity.this, "پخش صدا انجام نشد.", Toast.LENGTH_LONG).show();
             }
         });
