@@ -69,7 +69,7 @@ public class MainActivity extends Activity {
         textToSpeech = new TextToSpeech(this, status -> {
             ttsReady = status == TextToSpeech.SUCCESS;
             ttsFailed = !ttsReady;
-            android.util.Log.i("LittleWorldTTS", "AvaCore Persian init status=" + status);
+            android.util.Log.i("LittleWorldTTS", "TinyAva Persian TTS init status=" + status);
             flushPendingSpeech();
         }, getPackageName());
 
