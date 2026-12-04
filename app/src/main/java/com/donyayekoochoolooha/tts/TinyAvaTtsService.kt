@@ -92,6 +92,21 @@ class TinyAvaTtsService : TextToSpeechService() {
         return TextToSpeech.SUCCESS
     }
 
+    private fun streamAgeAdjustedPause(
+        callback: SynthesisCallback,
+        pauseMs: Int,
+        maxChunk: Int,
+    ): Boolean {
+        var remaining = (TinyAvaEngine.SAMPLE_RATE * pauseMs / 1000) * 2
+        val silence = ByteArray(minOf(maxChunk, remaining.coerceAtLeast(1)))
+        while (remaining > 0 && !stopped.get()) {
+            val length = minOf(silence.size, remaining)
+            if (callback.audioAvailable(silence, 0, length) != TextToSpeech.SUCCESS) return false
+            remaining -= length
+        }
+        return !stopped.get()
+    }
+
     override fun onStop() {
         stopped.set(true)
     }
@@ -108,7 +123,14 @@ class TinyAvaTtsService : TextToSpeechService() {
             return
         }
 
-        val settings = (application as TinyAvaApp).settingsStore.state.value
+        val app = application as TinyAvaApp
+        val settings = app.settingsStore.state.value
+        val ageBand = app.speechAgeBand.coerceIn(0, 4)
+        val ageBandPauseMs = intArrayOf(420, 340, 270, 210, 160)[ageBand]
+        val agePitchRange = floatArrayOf(1.08f, 1.06f, 1.04f, 1.02f, 1.00f)[ageBand]
+        val ageAdjustedSettings = settings.copy(
+            pitchRange = (settings.pitchRange * agePitchRange).coerceIn(0.7f, 1.4f),
+        )
         val sysRate = (request.speechRate.coerceIn(50, 350) / 100f)
         val effectiveSpeed = (settings.speed * sysRate).coerceIn(0.65f, 3.5f)
         val sysPitchRatio = (request.pitch.coerceIn(50, 200) / 100f)
@@ -135,14 +157,14 @@ class TinyAvaTtsService : TextToSpeechService() {
 
         try {
             val sentences = PersianTextNormalizer.splitSentences(text)
-            for (sent in sentences) {
+            for ((sentenceIndex, sent) in sentences.withIndex()) {
                 if (stopped.get()) {
                     callback.done()
                     return
                 }
                 val wave = engine.synthesizeSentence(
                     rawSentence = sent,
-                    settings = settings,
+                    settings = ageAdjustedSettings,
                     speedOverride = effectiveSpeed,
                     pitchSemitonesOverride = effectivePitchSt,
                     defaultLang = defaultLang,
@@ -165,6 +187,12 @@ class TinyAvaTtsService : TextToSpeechService() {
                         return
                     }
                     offset += len
+                }
+                if (sentenceIndex < sentences.lastIndex && !stopped.get()) {
+                    if (!streamAgeAdjustedPause(callback, ageBandPauseMs, maxChunk)) {
+                        callback.done()
+                        return
+                    }
                 }
             }
             callback.done()
