@@ -81,7 +81,7 @@ body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:
 <script>
 const $=id=>document.getElementById(id);
 function toggleSettings(){const d=$('settingsDrawer');if(d)d.classList.toggle('open')}
-function setTheme(theme){document.body.dataset.theme=theme;try{localStorage.setItem('littleWorldTheme',theme)}catch(e){}}
+function setTheme(theme){if(document.body&&document.body.dataset)document.body.dataset.theme=theme;try{localStorage.setItem('littleWorldTheme',theme)}catch(e){}}
 function saveAppSettings(){const s={sound:$('moduleSound')?.value||'bell',rate:$('speechRate')?.value||'normal',text:$('largeText')?.value||'normal',motion:$('reduceMotion')?.value||'on'};try{localStorage.setItem('littleWorldSettings',JSON.stringify(s));localStorage.setItem('littleWorldModuleSound',s.sound)}catch(e){};applyAppSettings(s);$('status').textContent='تنظیمات ذخیره شد 🌈';}
 function applyAppSettings(s){if(!s)return;if($('moduleSound'))$('moduleSound').value=s.sound||'bell';if($('speechRate'))$('speechRate').value=s.rate||'normal';if($('largeText'))$('largeText').value=s.text||'normal';if($('reduceMotion'))$('reduceMotion').value=s.motion||'on';document.documentElement.style.fontSize=s.text==='xlarge'?'19px':s.text==='large'?'18px':'';document.body.style.scrollBehavior=s.motion==='off'?'auto':'smooth';}
 function loadAppSettings(){let s={};try{s=JSON.parse(localStorage.getItem('littleWorldSettings')||'{}')}catch(e){};let theme='rainbow';try{theme=localStorage.getItem('littleWorldTheme')||'rainbow'}catch(e){};setTheme(theme);applyAppSettings(s)}
