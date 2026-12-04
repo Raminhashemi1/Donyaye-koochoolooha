@@ -13,6 +13,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
+import java.security.MessageDigest
 import kotlin.math.abs
 
 /**
@@ -80,22 +81,54 @@ class TinyAvaEngine private constructor(private val appContext: Context) {
 
     private fun ensureModelsOnDisk(): File {
         val dir = File(appContext.filesDir, "tiny_ava_models_v4")
-        if (!dir.exists()) dir.mkdirs()
+        if (!dir.exists() && !dir.mkdirs()) {
+            throw IllegalStateException("Cannot create the offline speech model directory.")
+        }
         val files = listOf(
-            "models/g2p_encoder.onnx" to "g2p_encoder.onnx",
-            "models/g2p_decoder.onnx" to "g2p_decoder.onnx",
-            "models/tiny-ava-v2.onnx" to "tiny-ava-v2.onnx",
+            Triple("models/g2p_encoder.onnx", "g2p_encoder.onnx", "aa22db88525e657f1c1d44ba55ebb1e7e08d8693dcc6a5a22a5c053b518a600f"),
+            Triple("models/g2p_decoder.onnx", "g2p_decoder.onnx", "8d6635098a78d9c3c6af4fb0d01f7b6a5f3d4396fc10b0e61959b384c237a4bc"),
+            Triple("models/tiny-ava-v2.onnx", "tiny-ava-v2.onnx", "ee49d4f51882cd7acbcd28ce7ace570e47897018d03db410b6b883bcc818bed2"),
         )
-        for ((assetPath, outName) in files) {
+        for ((assetPath, outName, expectedSha256) in files) {
             val out = File(dir, outName)
-            if (out.exists() && out.length() > 0L) continue
+            if (out.exists() && out.length() > 0L && sha256(out) == expectedSha256) continue
+
+            if (out.exists() && !out.delete()) {
+                throw IllegalStateException("Cannot replace a damaged offline speech model: $outName")
+            }
             val tmp = File(dir, "$outName.tmp")
+            if (tmp.exists()) tmp.delete()
             appContext.assets.open(assetPath).use { input ->
                 FileOutputStream(tmp).use { output -> input.copyTo(output) }
             }
-            tmp.renameTo(out)
+            val copiedSha256 = sha256(tmp)
+            if (copiedSha256 != expectedSha256) {
+                tmp.delete()
+                throw IllegalStateException("Bundled offline speech model failed integrity verification: $outName")
+            }
+            if (!tmp.renameTo(out)) {
+                tmp.copyTo(out, overwrite = true)
+                tmp.delete()
+            }
+            if (!out.exists() || sha256(out) != expectedSha256) {
+                out.delete()
+                throw IllegalStateException("Could not safely install offline speech model: $outName")
+            }
         }
         return dir
+    }
+
+    private fun sha256(file: File): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        file.inputStream().use { input ->
+            val buffer = ByteArray(64 * 1024)
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                if (count > 0) digest.update(buffer, 0, count)
+            }
+        }
+        return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
     fun clearPhraseCache() {
