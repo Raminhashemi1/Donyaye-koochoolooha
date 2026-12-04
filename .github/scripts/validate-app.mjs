@@ -17,7 +17,7 @@ for (const symbol of ['ageNames','ageWays','indices','currentModule','cleanName'
 }
 if (/\bsaveProfile\(\);/.test(html)) throw new Error('Profile is overwritten during startup.');
 if (!/familyRead\(\);\s*restoreProfile\(\);[\s\S]{0,160}show\('learn'\)/.test(html)) throw new Error('Family profile restore or initial view is missing.');
-for (const marker of ['familyHome','motherPhotoFile','childPhotoFile','family-pair','FAMILY_STORE','function familyRead','window.switchChildProfile','window.saveFamilyPhoto','window.setFamilyPhotoStyle']) if (!html.includes(marker)) throw new Error('Family profile/photo feature missing: ' + marker);
+for (const marker of ['familyHome','motherPhotoFile','childPhotoFile','familyPhotoConsent','removeFamilyPhoto','family-pair','FAMILY_STORE','function familyRead','window.switchChildProfile','window.saveFamilyPhoto','window.removeFamilyPhoto','window.setFamilyPhotoStyle']) if (!html.includes(marker)) throw new Error('Family profile/photo feature missing: ' + marker);
 if (!/littleWorldGrowth_['\"]\+\(\(activeProfile\(\)&&activeProfile\(\)\.growthKey\)\|\|activeChildId\|\|child\)/.test(html)) throw new Error('Growth records are not scoped to the active child profile.');
 if (html.includes('window.print()')) throw new Error('Use the native-aware printDocument bridge.');
 const webManifest = JSON.parse(fs.readFileSync(path.join(assets, 'manifest.webmanifest'), 'utf8'));
