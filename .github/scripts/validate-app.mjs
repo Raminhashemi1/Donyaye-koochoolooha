@@ -118,7 +118,7 @@ if (element('growthPeriod').value !== '2026-11' || !/^2026-11-/.test(element('gr
 vm.runInContext("show('alphabet')", sandbox, { timeout: 3000 });
 let alphabetMarkup = element('panel').innerHTML;
 if ((alphabetMarkup.match(/class="card alphabet-card"/g) || []).length !== 1) throw new Error('Persian alphabet must show exactly one teaching card at a time.');
-if (!alphabetMarkup.includes('مرغ') || !alphabetMarkup.includes('🍎') || !alphabetMarkup.includes('شنیدن صدای حرف') || !alphabetMarkup.includes('حرف بعدی')) throw new Error('Persian alphabet examples, pronunciation, or next-letter navigation are missing.');
+if (!alphabetMarkup.includes('آب') || !alphabetMarkup.includes('💧') || !alphabetMarkup.includes('شنیدن صدای حرف') || !alphabetMarkup.includes('حرف بعدی')) throw new Error('Persian alphabet examples, pronunciation, or next-letter navigation are missing.');
 if ((alphabetMarkup.match(/class="alphabet-example"/g) || []).length !== 1) throw new Error('The youngest age band must show one Persian picture example for the current letter.');
 vm.runInContext('window.alphabetIndex=1; window.drawAlphabet()', sandbox, { timeout: 2000 });
 if ((element('panel').innerHTML.match(/class="card alphabet-card"/g) || []).length !== 1 || !element('panel').innerHTML.includes('۲ از ۳۳')) throw new Error('Persian next-letter navigation does not advance exactly one letter.');
