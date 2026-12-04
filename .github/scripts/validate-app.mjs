@@ -30,6 +30,9 @@ new Function(serviceWorker);
 const androidManifest = fs.readFileSync(path.join(root, 'app/src/main/AndroidManifest.xml'), 'utf8');
 const activity = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/MainActivity.java'), 'utf8');
 for (const marker of ['.MainActivity', 'FileProvider', '@xml/file_paths']) if (!androidManifest.includes(marker)) throw new Error('Android manifest missing: ' + marker);
+if (/android\.permission\.INTERNET/.test(androidManifest)) throw new Error('The Android app must not request internet access for child data or offline speech.');
+if (activity.includes('ACTION_INSTALL_TTS_DATA') || activity.includes('requestInstallTtsData')) throw new Error('Bundled speech must not require external TTS data installation.');
+if (activity.includes('AvaCore')) throw new Error('Obsolete AvaCore dependency wording remains in the Android bridge.');
 for (const marker of ['AndroidBridge', 'createPrintDocumentAdapter', 'onShowFileChooser', 'shareJson']) if (!activity.includes(marker)) throw new Error('Android activity missing: ' + marker);
 const appGradle = fs.readFileSync(path.join(root, 'app/build.gradle'), 'utf8');
 for (const marker of ['downloadTinyAvaAssets', 'tiny-ava-v2.onnx', 'g2p_encoder.onnx', 'g2p_decoder.onnx', 'lexicon_en.tsv', 'onnxruntime-android']) {
