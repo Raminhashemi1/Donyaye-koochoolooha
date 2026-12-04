@@ -117,3 +117,11 @@ The female Persian/English offline neural voice has not been integrated. Existin
 - Clearly distinguish independent practice from tasks requiring an adult nearby or adult checking. Never imply young children should be left unsupervised.
 - No independent use of hot appliances, sharp tools, medicines, cleaning chemicals, electrical outlets, streets, or bathing water.
 - Include navigation, printable worksheets, and the CI 40-distinct-item release gate.
+
+### G. Family profiles and paired mother/child portraits
+- One installation supports multiple child profiles. Each profile stores its own display name, language name, age band, optional portrait, and active profile selection.
+- The home screen displays the mother's portrait beside the currently selected child's portrait. The mother's portrait is shared across sibling profiles; each child's portrait belongs only to that child.
+- Photos are resized/compressed locally before storage. They are not uploaded or sent to a remote service. Local browser/app storage limits apply; backup/export behavior for these photos must be explicitly tested before release.
+- Child growth observations are keyed to the selected profile. Legacy single-child growth data is retained through a legacy growth key when migrating the old profile.
+- Photo appearance presets (natural, colorful, watercolor-like, fantasy glow) are visual filters only in this version. They are not true AI cartoon transformations. A face-faithful cartoon conversion requires a separately reviewed on-device model, parental consent, and privacy/performance testing; do not imply this is implemented until verified.
+- Release tests: create at least three sibling profiles with different age bands; switch between them; confirm each profile's age, name, portrait, and growth records remain isolated; confirm the shared mother portrait remains visible; test app restart and storage-full behavior.
