@@ -369,4 +369,29 @@ const uniqueGameChallenges = new Set(gameQuizBank.map(item => String(item.q || '
 if (gameChallengeCount < 40 || uniqueGameChallenges.size < 40) throw new Error('Games module release gate: at least 40 distinct quiz challenges required; found ' + gameChallengeCount + ' total / ' + uniqueGameChallenges.size + ' unique.');
 const shortAdditional = Object.entries(additionalCounts).filter(([, count]) => count < 40);
 if (shortAdditional.length) throw new Error('Core module 40-item release gate: ' + shortAdditional.map(([name, count]) => name + ': ' + count + '/40').join(', '));
+// Release checks for bilingual audio on every module, persistent 40-step mission navigation, and 30 distinct mini-games.
+for (const tab of expectedTabs) {
+  vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
+  const markup = element('panel').innerHTML;
+  if (!markup.includes('شنیدن فارسی') || !markup.includes('English audio')) {
+    throw new Error('Bilingual speech controls missing from module: ' + tab);
+  }
+}
+vm.runInContext("window.missionIndex=0; show('mission')", sandbox, { timeout: 3000 });
+const firstMission = element('panel').innerHTML;
+const missionCount = vm.runInContext('window._missionCount', sandbox);
+if (missionCount !== 40 || !firstMission.includes('1 از 40')) throw new Error('Mission module must expose all 40 missions and start at 1.');
+vm.runInContext("window.missionIndex=1; show('mission')", sandbox, { timeout: 3000 });
+const secondMission = element('panel').innerHTML;
+if (!secondMission.includes('2 از 40') || firstMission === secondMission) throw new Error('Mission next-step state did not persist across render.');
+vm.runInContext("window.missionIndex=39; show('mission')", sandbox, { timeout: 3000 });
+if (!element('panel').innerHTML.includes('40 از 40')) throw new Error('Mission module cannot reach its 40th activity.');
+vm.runInContext("window.missionIndex=40; show('mission')", sandbox, { timeout: 3000 });
+if (!element('panel').innerHTML.includes('1 از 40')) throw new Error('Mission navigation does not wrap at the end.');
+const miniGameCount = vm.runInContext('miniGames.length', sandbox);
+if (miniGameCount < 30) throw new Error('Mini-games module must provide at least 30 activities; found ' + miniGameCount);
+vm.runInContext("show('games')", sandbox, { timeout: 3000 });
+if (!element('panel').innerHTML.includes('بازی 1 از 30') || !element('panel').innerHTML.includes('English audio')) throw new Error('Mini-games initial screen or bilingual audio missing.');
+vm.runInContext('window.nextMiniGame()', sandbox, { timeout: 3000 });
+if (!element('panel').innerHTML.includes('بازی 2 از 30')) throw new Error('Mini-game next button does not advance.');
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
