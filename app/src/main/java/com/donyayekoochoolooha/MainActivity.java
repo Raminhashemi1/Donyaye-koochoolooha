@@ -209,10 +209,10 @@ public class MainActivity extends Activity {
                             "MANA".equalsIgnoreCase(voiceName)
                                     ? com.donyayekoochoolooha.tts.data.AvaPersianVoice.MANA
                                     : com.donyayekoochoolooha.tts.data.AvaPersianVoice.PARISA;
-                    app.settingsStore.update(current -> current.copy(selected, current.speed,
-                            current.pitchSemitones, current.pitchRange, current.convertNumbers,
-                            current.enableEnglishVoice, current.convertEnglishUi,
-                            current.enablePhraseCache, current.themeMode, current.customDictionary));
+                    app.getSettingsStore().update(current -> current.copy(selected, current.getSpeed(),
+                            current.getPitchSemitones(), current.getPitchRange(), current.getConvertNumbers(),
+                            current.getEnableEnglishVoice(), current.getConvertEnglishUi(),
+                            current.getEnablePhraseCache(), current.getThemeMode(), current.getCustomDictionary()));
                 } catch (Exception error) {
                     android.util.Log.e("LittleWorldTTS", "Cannot save Persian voice preference", error);
                 }
