@@ -1,4 +1,4 @@
-package com.donyayekoochoolooha.tts.tts
+package com.donyayekoochoolooha.tts
 
 import android.media.AudioFormat
 import android.speech.tts.SynthesisCallback
