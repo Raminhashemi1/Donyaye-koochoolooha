@@ -203,3 +203,39 @@ Do not distribute the current CI artifact as a final release until these remaini
 - Updated speech diagnostics to use the TinyAva name consistently and removed stale UI instructions that told families to install external speech data.
 - Added CI checks that fail if the Android manifest requests the INTERNET permission or if the Android bridge reintroduces the external TTS data-install action.
 - This verifies the Android package's permission declaration and integration source. It does not substitute for airplane-mode testing on a physical phone.
+
+
+## Cross-device Android compatibility policy (agreed 2026-12-04)
+The Galaxy S23 FE (SM-S711B/DS, Android 16, One UI 8.5) is a reference test device only. It is not the product's exclusive target and must never receive a device-specific fork of the app. All fixes belong in the shared mainline application.
+
+### Supported-device strategy
+- Build one adaptive Android application for the declared Android API range and supported ABIs; do not hard-code Samsung, Xiaomi, or any single vendor behavior.
+- Keep the current declared minimum at API 23 only while every dependency, native library, WebView path, and runtime feature is verified to support it. If a dependency raises the true minimum, update the declared minimum and user-facing compatibility statement rather than silently failing on older devices.
+- Maintain explicit native ABI coverage. Current app configuration declares arm64-v8a and armeabi-v7a; validate that ONNX Runtime and all packaged native dependencies exist for each ABI before claiming support. Do not claim x86/x86_64 unless built and tested.
+- Prefer Android App Bundle (AAB) for store distribution so Play can deliver ABI/density-appropriate splits; retain a universal/debug APK for direct QA and sideload testing.
+- Keep device-specific workarounds behind capability/API checks and document the affected API/vendor. Never reduce functionality or change voice/content behavior solely for the reference handset.
+- Avoid eager neural model/session initialization during Activity cold start. Load large ONNX sessions only on explicit speech demand or in the dedicated TTS service, off the UI thread, with guarded failure reporting and bounded CPU/RAM use.
+- Handle missing WebView providers, unsupported ABI, low storage, memory pressure, audio focus, interrupted synthesis, and unavailable language/model assets gracefully. A speech initialization failure must not terminate the learning app.
+
+### Required compatibility test matrix before public release
+1. Reference Samsung Galaxy S23 FE on Android 16 / One UI 8.5.
+2. At least one Android 8/9 low-memory device or representative emulator (API 26/28), if the declared API 23 floor is retained also test API 23/24 explicitly.
+3. A mid-range Android 11–13 device from a non-Samsung vendor (for example Xiaomi/Redmi or Motorola).
+4. A recent Android 14–16 device from a non-Samsung vendor.
+5. Both declared ABIs (arm64-v8a and armeabi-v7a) on physical devices or ABI-matched emulators, where native runtime support is verified.
+6. Small/large screens and at least one tablet layout.
+
+For every matrix entry, run install, cold start, relaunch, navigation across all modules, profile persistence, backup/restore, audio interruption/recovery, Persian and English speech, airplane-mode speech, and upgrade-over-previous-version checks. Record device model, Android/API level, ABI, WebView version, result, crash trace, startup time, peak memory, and synthesis latency.
+
+### Release gates
+- CI: lint/static validation, content gates, unit/instrumentation tests where available, build universal APK and AAB, inspect manifest/ABIs/native libraries/model assets, and archive test reports.
+- Device QA: complete the matrix above. CI success alone is not evidence of physical-device compatibility or natural speech quality.
+- Staged rollout: distribute first to a small opt-in tester group, monitor crash-free starts and Android vitals, then widen rollout. Keep a rollback-capable version and migration-safe local data.
+- Never describe the app as compatible with all Android phones. Publish the exact tested API/device/ABI matrix and known limitations.
+
+### Crash investigation — S23 FE reference device
+- User-reported symptom: launcher icon appears; tapping it briefly opens the app then returns to launcher.
+- Confirmed device: Samsung Galaxy S23 FE, model SM-S711B/DS, Android 16, One UI 8.5.
+- A cold-start risk was found in the Android bridge: two separate TextToSpeech instances were created during Activity startup even though both languages are handled by the bundled TinyAva service. MainActivity was changed to defer binding until first explicit speech request and use one bilingual TextToSpeech client.
+- This is a risk-reduction change, not a confirmed root-cause fix. A physical-device crash trace (Samsung Members error report or adb logcat crash buffer) is still required to identify the actual exception.
+- The CI workflow for this change must pass before distributing the candidate. After install, verify cold start before testing speech; then test both languages and airplane mode.
