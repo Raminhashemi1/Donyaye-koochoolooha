@@ -52,3 +52,10 @@ A store-ready release needs a private signing keystore and passwords configured 
 ## Privacy
 
 Child profiles, portraits, and growth observations are stored locally on the device. Back up growth records before clearing browser or app data. Growth records are educational observations, not a medical or developmental diagnosis.
+
+
+## Alphabet learning module
+- A dedicated Persian and English alphabet module is available from the main navigation.
+- It includes all 26 English letters and 33 Persian teaching cards (the 32-letter Persian alphabet plus a separate آ lesson).
+- Each card pairs a letter with a child-friendly example word and pictorial emoji, and has separate speech buttons for the letter and example word using the app's offline speech engine.
+- CI checks verify that all cards and speech controls render. Real-device pronunciation quality still requires listening tests.
