@@ -83,6 +83,23 @@ if (shortModules.length) {
   const report = shortModules.map(key => key + ': ' + (inventory[key] || 0) + '/40 total, ' + (moduleUniqueness[key] || 0) + '/40 unique titles').join(', ');
   throw new Error('Learning content release gate: every module needs at least 40 distinct items. Current counts: ' + report);
 }
+// Exercise the illustrated growth wheel with saved and missing observations.
+vm.runInContext("show('growth')", sandbox, { timeout: 3000 });
+const emptyGrowthMarkup = element('panel').innerHTML;
+for (const marker of ['growthChartPeriod', 'growthRadialChart', 'growthArrow', 'بدون مشاهده']) {
+  if (!emptyGrowthMarkup.includes(marker)) throw new Error('Growth wheel missing required UI marker: ' + marker);
+}
+const growthChild = vm.runInContext('child', sandbox);
+sandbox.localStorage.setItem('littleWorldGrowth_' + growthChild, JSON.stringify([
+  { period: '2026-11', domain: 0, level: 3, date: '2026-11-05', indicator: 'sample', note: 'sample observation' },
+  { period: '2026-12', domain: 0, level: 4, date: '2026-12-05', indicator: 'sample', note: 'sample observation' }
+]));
+vm.runInContext("show('growth')", sandbox, { timeout: 3000 });
+const savedGrowthMarkup = element('panel').innerHTML;
+if (!savedGrowthMarkup.includes('4.0 از ۴') || !savedGrowthMarkup.includes('بدون مشاهده')) {
+  throw new Error('Growth wheel must display saved averages while keeping unobserved domains missing.');
+}
+if (typeof sandbox.updateGrowthChart !== 'function') throw new Error('Growth chart period selector callback is missing.');
 const contentArrays = vm.runInContext(`({ stories: expanded.stories.length, uniqueStories: new Set(expanded.stories.map(item => JSON.stringify(item))).size, songs: songsByAge.reduce((sum, group) => sum + group.length, 0), uniqueSongs: new Set(songsByAge.flat().map(item => String(item.title || '').trim().toLocaleLowerCase())).size })`, sandbox);
 if (contentArrays.stories < 40 || contentArrays.uniqueStories < 40) throw new Error('Story release gate: at least 40 distinct stories required; found ' + contentArrays.stories + ' total / ' + contentArrays.uniqueStories + ' unique.');
 if (contentArrays.songs < 40 || contentArrays.uniqueSongs < 40) throw new Error('Song/poem release gate: at least 40 distinct entries required; found ' + contentArrays.songs + ' total / ' + contentArrays.uniqueSongs + ' unique.');
