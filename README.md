@@ -7,7 +7,7 @@ A Persian/English, play-based learning app for children ages 1–6, parents, and
 - 23 navigation sections with a right-to-left Persian interface and cheerful selectable themes.
 - Five age bands: 1–2, 2–3, 3–4, 4–5, and 5–6 years.
 - Learning banks with 40+ distinct entries across science, mathematics, language, movement, social skills, safety, art, hygiene, independence, feelings, daily missions, opposites, games, and vocabulary.
-- 40 bilingual stories and 40 age-banded poem/song entries. The poems still need a final human editorial review for Persian meter, rhyme, and read-aloud quality.
+- 40 bilingual stories and 41 age-banded poem/song entries (at least eight in each age band). The visible poem carousel now uses the full age-banded bank. Unverified English-as-phonetic text is no longer shown as Persian pronunciation. The poems still need a final human editorial review for Persian meter, rhyme, and read-aloud quality.
 - A circular growth chart based on saved observations, with missing domains kept visibly missing; child-specific growth histories, period comparison, quarterly reports, and JSON backup/restore.
 - Multiple child profiles in one installation, with separate ages, portraits, and growth records; one shared mother portrait beside the selected child.
 - Local portrait display presets (natural, colorful, watercolor-like, fantasy-like). These are visual filters, not true AI face-faithful cartoon transformations.
