@@ -1,0 +1,73 @@
+# Donyaye Koochoolooha — Product Roadmap and Handoff
+
+Status date: 2026-12-04
+
+This document records the agreed product changes. It is a specification and implementation checklist; items marked planned are not yet implemented or device-tested.
+
+## Confirmed product decisions
+- Target users: children ages 1–6, parents, and preschool educators.
+- Every learning module must contain at least 40 genuinely distinct items. Modules may contain more where useful.
+- Support five age bands: 1–2, 2–3, 3–4, 4–5, and 5–6 years.
+- The intended narrator is a warm, natural female voice resembling a kind preschool teacher.
+- Persian and English speech must work fully offline after installation, without requiring families to install a separate app or download voice data on first launch.
+- The app should remain usable offline and keep child profile and growth data on-device.
+
+## Workstreams and acceptance criteria
+
+### A. Built-in offline speech
+- Embed an on-device TTS runtime and both language models in the app package (or app-store-managed split package).
+- Detect Persian and English per utterance and route to the correct bundled model.
+- Do not rely on Android system TTS, AvaCore, Google TTS, Samsung TTS, or any separately installed voice app for the promised offline experience.
+- Use a genuinely female Persian voice and a compatible warm educator-style English voice. Do not misrepresent speaker gender or create an unnatural voice by simply pitch-shifting a male model.
+- Confirm redistribution and commercial-use licenses for runtime, model, voice recordings, and phonemizer assets.
+- Adjust speech rate, pauses, and expressive phrasing for each age band.
+- Add an in-app voice test and truthful statuses for model readiness and synthesis failures.
+- Remove or repurpose current external voice-check/install controls once embedded TTS is functional.
+- Release gate: clean install, airplane mode enabled, Persian and English tested on physical Android devices; verify APK includes model assets and supported native ABIs.
+
+### B. Learning content
+- Minimum 40 distinct items in every learning module; more than 40 is encouraged where pedagogically valuable.
+- Avoid duplicate or superficially reworded items.
+- Every item should include meaningful content and an age-appropriate activity; add worksheets or caregiver/teacher guidance where relevant.
+- Validate item counts automatically in CI and fail the build when a module falls below 40.
+- Preserve age-specific complexity, safety guidance, and inclusive non-pressuring activities.
+
+### C. Poems, songs, and stories
+- Provide at least 40 original poems/songs in the relevant module, with more where valuable.
+- Poems must be genuine children's poetry: consistent meter, natural rhyme, speakable rhythm, child-friendly imagery, and a coherent idea.
+- Read poems aloud during editorial review; reject prose formatted as verse or lines with forced/inaccurate rhymes.
+- Published children's poetry collections may be consulted for research and inspiration, but do not reproduce copyrighted poems without permission. Cite sources for any licensed/public-domain material used.
+- Align narration tempo and pauses with the poem's rhythm and age band.
+
+### D. Child growth visualization
+- Add a circular/radial chart to the growth report, covering the existing growth domains.
+- Derive chart values only from saved observations and clearly state the selected period and calculation.
+- Missing observations must remain missing (not zero and not an implied developmental deficit).
+- Keep comparisons within the child's own observation history; do not rank children or present the chart as a diagnosis or clinical screening.
+- Retain existing record export/import and privacy behavior.
+
+### E. Quality and release
+- Add automated checks for module item counts, poem structure/editorial metadata, navigation, and growth chart data handling.
+- Test all modules across all five age bands.
+- Test speech with network disabled and on physical devices.
+- Verify app size, startup time, memory use, latency, audio quality, and Android API 23+ compatibility.
+- Do not describe a feature as complete until code, CI build, and relevant device tests confirm it.
+
+## Current repository state (verified during handoff)
+- Existing app is a Persian/English HTML application hosted in Android WebView and has 21 navigation sections.
+- Existing Android speech bridge uses AvaCore for Persian and the device default Android TTS engine for English. This is not the agreed embedded, fully offline architecture.
+- Existing README describes device-provided speech and 21 sections.
+- The offline TTS architecture and 40-item minimum are documented in docs/OFFLINE_TTS_ARCHITECTURE.md.
+- The new requirements in this document are specifications; the embedded neural TTS models/runtime, 40-item expansion, original metrical poem collection, and radial chart have not yet been implemented or verified.
+- Do not distribute earlier APK builds as if they satisfy this new specification.
+
+## Suggested implementation sequence
+1. Source or commission properly licensed female Persian and English voice models; verify model quality and licenses before integration.
+2. Select and integrate an embedded offline runtime, bundle both models, and implement native speech routing.
+3. Implement CI content inventory checks and expand every module to 40+ distinct items.
+4. Commission/write and editorially scan original metrical children's poems and songs.
+5. Implement the radial growth chart with missing-data-safe calculations.
+6. Run CI, build APK, and complete airplane-mode device tests before sharing a release.
+
+## Continuation prompt
+Continue work on the GitHub repository Raminhashemi1/Donyaye-koochoolooha using this roadmap and docs/OFFLINE_TTS_ARCHITECTURE.md as the source of truth. First inspect the current main branch and latest workflow. Implement the agreed requirements incrementally; do not claim features are complete without code and test evidence. Prioritize a genuinely female, warm Persian/English offline narrator bundled in the APK with no separate app or first-run download, then 40+ distinct items per module, original metrical children's poems, and a missing-data-safe circular growth chart. Keep child data local, preserve existing features, and provide a tested APK only after CI and physical-device airplane-mode verification.
