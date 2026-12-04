@@ -305,7 +305,7 @@ public class MainActivity extends Activity {
             try {
                 Locale locale = Locale.forLanguageTag(languageTag == null ? "fa-IR" : languageTag);
                 int availability = engine.setLanguage(locale);
-                android.util.Log.i("LittleWorldTTS", (english ? "System" : "AvaCore") + " setLanguage(" + locale + ")=" + availability);
+                android.util.Log.i("LittleWorldTTS", "TinyAva" + " setLanguage(" + locale + ")=" + availability);
                 if (availability == TextToSpeech.LANG_MISSING_DATA || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
                     String languageName = english ? "انگلیسی" : "فارسی";
                     Toast.makeText(MainActivity.this,
