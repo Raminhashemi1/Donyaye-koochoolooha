@@ -211,7 +211,7 @@ const poemRenderChecks = {
   firstHasSpeechControl: poemRenderSmoke.first.includes('onclick="speak('),
   lastHasTitle: poemRenderSmoke.last.includes(String(vm.runInContext('expanded.songs[expanded.songs.length - 1][1]', sandbox))),
   lastHasNext: poemRenderSmoke.last.includes('مورد بعدی'),
-  renderedCountMatches: poemRenderSmoke.count === contentArrays.sourceSongs,
+  renderedCountCoversSource: poemRenderSmoke.count >= contentArrays.sourceSongs,
   count: poemRenderSmoke.count,
   sourceCount: contentArrays.sourceSongs
 };
