@@ -81,7 +81,7 @@ body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:
 </main>
 <script>
 const $=id=>document.getElementById(id);
-function previewVoice(language){if(!window.AndroidBridge?.speakText){$('status').textContent='پخش صدا فقط در نسخه اندروید در دسترس است.';return;}const selected=$('persianVoice')?.value||'MANA';if(window.AndroidBridge.setPersianVoice)window.AndroidBridge.setPersianVoice(selected);window.AndroidBridge.speakText(language==='en'?'Hello, little friend! Let us learn and play together.':'سلام دوست کوچولو! بیا با هم یاد بگیریم و بازی کنیم.',language==='en'?'en-US':'fa-IR');}
+function previewVoice(language){if(!window.AndroidBridge?.speakText){$('status').textContent='پخش صدا فقط در نسخه اندروید در دسترس است.';return;}const selected=$('persianVoice')?.value||'MANA';if(window.AndroidBridge.setPersianVoice)window.AndroidBridge.setPersianVoice(selected);if(window.AndroidBridge.setSpeechRate)window.AndroidBridge.setSpeechRate(.9);window.AndroidBridge.speakText(language==='en'?'Hello, little friend! Let us learn and play together.':'سلام دوست کوچولو! بیا با هم یاد بگیریم و بازی کنیم.',language==='en'?'en-US':'fa-IR');}
 function toggleSettings(){const d=$('settingsDrawer');if(d)d.classList.toggle('open')}
 function setTheme(theme){if(document.body&&document.body.dataset)document.body.dataset.theme=theme;try{localStorage.setItem('littleWorldTheme',theme)}catch(e){}}
 function saveAppSettings(){const s={sound:$('moduleSound')?.value||'bell',voice:$('persianVoice')?.value||'MANA',rate:$('speechRate')?.value||'normal',text:$('largeText')?.value||'normal',motion:$('reduceMotion')?.value||'on'};try{localStorage.setItem('littleWorldSettings',JSON.stringify(s));localStorage.setItem('littleWorldModuleSound',s.sound)}catch(e){};applyAppSettings(s);if(window.AndroidBridge?.setPersianVoice)window.AndroidBridge.setPersianVoice(s.voice);$('status').textContent='تنظیمات ذخیره شد 🌈';}
@@ -163,7 +163,7 @@ window.clearLocalData=function(){if(!confirm('همه اطلاعات محلی د�
 function speak(text,lang,retry=true){
  const phrase=String(text||'');
  if(window.AndroidBridge&&typeof window.AndroidBridge.speakText==='function'){
-  try{if(window.AndroidBridge.speakText(phrase,lang||'fa-IR')){$('status').textContent='صدا از گفتار دستگاه پخش می‌شود.';return;}}catch(e){}
+  try{const baseRate=age===0?.78:age===1?.86:age===2?.92:age===3?.96:1;let prefs={};try{prefs=JSON.parse(localStorage.getItem('littleWorldSettings')||'{}')}catch(e){};const userRate=prefs.rate==='slow'?.92:prefs.rate==='fast'?1.08:1;if(window.AndroidBridge.setSpeechRate)window.AndroidBridge.setSpeechRate(Math.max(.65,Math.min(1.15,baseRate*userRate)));if(window.AndroidBridge.speakText(phrase,lang||'fa-IR')){$('status').textContent='صدا از گفتار دستگاه پخش می‌شود.';return;}}catch(e){}
  }
  if(!('speechSynthesis'in window)){$('status').textContent='قابلیت گفتار روی این دستگاه در دسترس نیست؛ متن درس همچنان قابل مشاهده است.';return;}
  const voices=speechSynthesis.getVoices(),wanted=(lang||'fa-IR').toLowerCase(),prefix=wanted.split('-')[0];
