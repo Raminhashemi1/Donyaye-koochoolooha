@@ -56,7 +56,7 @@ function element(id) {
     className: '', style: {}, files: [],
     classList: { add() {}, remove() {}, contains() { return false; } },
     addEventListener() {}, removeEventListener() {}, appendChild() {}, remove() {}, click() {},
-    setAttribute() {}, getAttribute() { return null; }
+    setAttribute() {}, removeAttribute() {}, getAttribute() { return null; }
   });
   return elementMap.get(id);
 }
