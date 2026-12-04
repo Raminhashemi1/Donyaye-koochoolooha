@@ -20,6 +20,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
 import android.widget.Toast;
 
 import androidx.core.content.FileProvider;
@@ -358,7 +359,7 @@ public class MainActivity extends Activity {
                 engine.setSpeechRate(speechRate);
                 Locale locale = Locale.forLanguageTag(languageTag == null ? "fa-IR" : languageTag);
                 int availability = engine.setLanguage(locale);
-                android.util.Log.i("LittleWorldTTS", "TinyAva" + " setLanguage(" + locale + ")=" + availability);
+                android.util.Log.i("LittleWorldTTS", "TinyAva setLanguage(" + locale + ")=" + availability);
                 if (availability == TextToSpeech.LANG_MISSING_DATA || availability == TextToSpeech.LANG_NOT_SUPPORTED) {
                     String languageName = languageTag != null && languageTag.toLowerCase(Locale.ROOT).startsWith("en") ? "انگلیسی" : "فارسی";
                     reportSpeechState("language_error");
@@ -367,6 +368,27 @@ public class MainActivity extends Activity {
                             Toast.LENGTH_LONG).show();
                     return;
                 }
+                String voiceName;
+                if (languageTag != null && languageTag.toLowerCase(Locale.ROOT).startsWith("en")) {
+                    voiceName = "en-US-maya-local";
+                } else {
+                    com.donyayekoochoolooha.tts.data.AvaPersianVoice selected =
+                            ((com.donyayekoochoolooha.tts.TinyAvaApp) getApplication()).getSettingsStore().getState().getValue().getPersianVoice();
+                    voiceName = selected == com.donyayekoochoolooha.tts.data.AvaPersianVoice.MANA
+                            ? "fa-IR-mana-local" : "fa-IR-parisa-local";
+                }
+                Voice selectedVoice = null;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && engine.getVoices() != null) {
+                    for (Voice candidate : engine.getVoices()) {
+                        if (voiceName.equals(candidate.getName())) { selectedVoice = candidate; break; }
+                    }
+                }
+                if (selectedVoice == null || engine.setVoice(selectedVoice) == TextToSpeech.ERROR) {
+                    android.util.Log.e("LittleWorldTTS", "Required bundled voice is unavailable: " + voiceName);
+                    reportSpeechState("voice_missing");
+                    return;
+                }
+                android.util.Log.i("LittleWorldTTS", "Selected bundled female voice: " + voiceName);
                 int result;
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
                     result = engine.speak(text, TextToSpeech.QUEUE_FLUSH, null, "little-world-" + (languageTag != null && languageTag.toLowerCase(Locale.ROOT).startsWith("en") ? "english" : "persian"));
