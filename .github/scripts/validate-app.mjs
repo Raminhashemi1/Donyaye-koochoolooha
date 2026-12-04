@@ -39,10 +39,16 @@ for (const marker of ['.tts.TinyAvaApp', '.tts.TinyAvaTtsService', 'android.perm
   if (!androidManifest.includes(marker)) throw new Error('Offline TTS manifest registration missing: ' + marker);
 }
 const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaTtsService.kt'), 'utf8');
-for (const marker of ['TextToSpeechService', 'parisaVoice', 'manaVoice', 'mayaVoice', 'synthesizeSentence']) {
+const speechApp = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaApp.kt'), 'utf8');
+for (const marker of ['TextToSpeechService', 'parisaVoice', 'manaVoice', 'mayaVoice', 'synthesizeSentence',
+  'ageBandPauseMs', 'agePitchRange', 'streamAgeAdjustedPause']) {
   if (!speechService.includes(marker)) throw new Error('Offline bilingual voice service missing: ' + marker);
 }
-for (const marker of ['setPersianVoice', 'setSpeechRate', 'getPackageName()', 'getSpeechStatus']) {
+for (const marker of ['speechAgeBand', 'setSpeechAgeBand']) {
+  if (!speechApp.includes(marker)) throw new Error('Age-aware speech application state missing: ' + marker);
+}
+if (!html.includes('setSpeechAgeBand(age)')) throw new Error('The active child age band is not sent to native speech.');
+for (const marker of ['setPersianVoice', 'setSpeechRate', 'setSpeechAgeBand', 'getPackageName()', 'getSpeechStatus']) {
   if (!activity.includes(marker)) throw new Error('MainActivity offline speech bridge missing: ' + marker);
 }
 for (const marker of ['persianVoice', 'previewVoice', 'شنیدن نمونه فارسی', 'شنیدن نمونه انگلیسی']) {
