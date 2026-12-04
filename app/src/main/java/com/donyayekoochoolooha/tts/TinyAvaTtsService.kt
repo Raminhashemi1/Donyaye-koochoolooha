@@ -57,11 +57,9 @@ class TinyAvaTtsService : TextToSpeechService() {
     override fun onGetLanguage(): Array<String> = arrayOf("fas", "IRN", "")
 
     override fun onLoadLanguage(lang: String?, country: String?, variant: String?): Int {
-        val avail = onIsLanguageAvailable(lang, country, variant)
-        if (avail >= TextToSpeech.LANG_AVAILABLE && !engine.isLoaded) {
-            Thread { runCatching { engine.ensureLoaded() } }.start()
-        }
-        return avail
+        // Language selection is metadata only. Defer ONNX initialization until
+        // onSynthesizeText receives the first real utterance.
+        return onIsLanguageAvailable(lang, country, variant)
     }
 
     override fun onGetVoices(): MutableList<Voice> = mutableListOf(parisaVoice, manaVoice, mayaVoice)
@@ -87,11 +85,9 @@ class TinyAvaTtsService : TextToSpeechService() {
     }
 
     override fun onLoadVoice(voiceName: String?): Int {
-        if (onIsValidVoiceName(voiceName) != TextToSpeech.SUCCESS) return TextToSpeech.ERROR
-        if (!engine.isLoaded) {
-            Thread { runCatching { engine.ensureLoaded() } }.start()
-        }
-        return TextToSpeech.SUCCESS
+        // Voice selection must not allocate the neural sessions. The first
+        // synthesis request initializes them on Android's synthesis worker.
+        return onIsValidVoiceName(voiceName)
     }
 
     private fun streamAgeAdjustedPause(
