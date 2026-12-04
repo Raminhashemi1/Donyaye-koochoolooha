@@ -221,8 +221,8 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String getSpeechStatus() {
-            if ((ttsReady && textToSpeech != null) || (englishTtsReady && englishToSpeech != null)) return "ready";
-            return (ttsFailed && englishTtsFailed) ? "unavailable" : "initializing";
+            if (ttsReady && englishTtsReady && textToSpeech != null && englishToSpeech != null) return "ready";
+            return (ttsFailed || englishTtsFailed) ? "unavailable" : "initializing";
         }
 
         @JavascriptInterface
