@@ -394,4 +394,13 @@ vm.runInContext("show('games')", sandbox, { timeout: 3000 });
 if (!element('panel').innerHTML.includes('بازی 1 از 30') || !element('panel').innerHTML.includes('English audio')) throw new Error('Mini-games initial screen or bilingual audio missing.');
 vm.runInContext('window.nextMiniGame()', sandbox, { timeout: 3000 });
 if (!element('panel').innerHTML.includes('بازی 2 از 30')) throw new Error('Mini-game next button does not advance.');
+// Compact module layout and one module-level bilingual audio bar; item-specific pronunciation controls remain intact.
+if (!html.includes('#panel.module-modal .activity{padding:8px 10px') || !html.includes('max-height:calc(100dvh - 16px)')) throw new Error('Compact single-screen module layout styles are missing.');
+for (const tab of expectedTabs) {
+  vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
+  const markup = element('panel').innerHTML;
+  const audioBarCount = (markup.match(/class="actions noPrint"/g) || []).length;
+  if (audioBarCount !== 1) throw new Error('Expected exactly one shared bilingual audio bar in ' + tab + '; found ' + audioBarCount);
+}
+if (!html.includes('درخواست گفتار ثبت شد') || !html.includes('پخش واقعی صدا آغاز شد')) throw new Error('Speech UI must distinguish queued speech from actual playback.');
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
