@@ -20,6 +20,18 @@ body.module-modal-open:before{content:"";position:fixed;inset:0;background:rgba(
 .sound-settings{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;background:#f2faff;border:1px solid var(--line);border-radius:16px;padding:8px 12px;margin:10px auto}
 .sound-settings label{font-size:.88rem}.sound-settings select{width:auto;min-width:170px;padding:7px}
 
+.settings-tab{position:fixed;right:0;top:38%;z-index:1100;border-radius:14px 0 0 14px;background:#ffcf70;padding:12px 9px;font-weight:bold;box-shadow:0 4px 14px #3454;writing-mode:vertical-rl}
+#settingsDrawer{position:fixed;z-index:1101;right:0;top:0;bottom:0;width:min(86vw,340px);overflow:auto;background:#fff;border-left:4px solid #ffd47c;box-shadow:-12px 0 36px #19384b44;padding:16px;transform:translateX(110%);transition:transform .22s ease;text-align:right}
+#settingsDrawer.open{transform:translateX(0)}
+#settingsDrawer .setting-row{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-bottom:1px solid #e8eef2}
+#settingsDrawer .theme-swatches{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#settingsDrawer .theme-swatches button{margin:0;border:2px solid #fff;box-shadow:0 0 0 1px #ccd}
+.jalali-note{display:block;color:#267b4a;font-size:.82rem;margin-top:3px}
+body[data-theme="rainbow"]{--ink:#29475b;--blue:#dff3ff;--cream:#fff8e9;--line:#d7e5ed;--accent:#4587a8;background:linear-gradient(180deg,#e7f7ff,#fff8ec)}
+body[data-theme="peach"]{--ink:#704a4a;--blue:#ffe3d7;--cream:#fff4eb;--line:#f1cbbd;--accent:#e58f78;background:linear-gradient(180deg,#ffe9df,#fff8ef)}
+body[data-theme="mint"]{--ink:#315c50;--blue:#d8f4e9;--cream:#f3fff8;--line:#c8e8d8;--accent:#5aaf91;background:linear-gradient(180deg,#e1f8ed,#fbfff4)}
+body[data-theme="lavender"]{--ink:#51466e;--blue:#e8e0ff;--cream:#faf5ff;--line:#ddd0f4;--accent:#9275c7;background:linear-gradient(180deg,#eee7ff,#fff7fc)}
+body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:#f2dfa0;--accent:#d9a62e;background:linear-gradient(180deg,#fff3c9,#fffbed)}
 @media print{body{background:white}header,nav,#setup,.noPrint{display:none!important}main{max-width:none;padding:0}section{box-shadow:none;border:0}.panel{border:1px solid #aaa}}
 
 .print-page{border:1px dashed #9aa8b2;border-radius:14px;padding:18px;margin:18px 0;min-height:320px;break-after:page;page-break-after:always;text-align:center}
@@ -29,7 +41,22 @@ body.module-modal-open:before{content:"";position:fixed;inset:0;background:rgba(
 <meta name="theme-color" content="#4587a8">
 <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
-<body><main>
+<body><button class="settings-tab noPrint" type="button" onclick="toggleSettings()" aria-label="تنظیمات برنامه">⚙ تنظیمات</button>
+<aside id="settingsDrawer" aria-label="تنظیمات دنیای کوچولوها">
+ <div class="module-modal-head"><b>⚙ تنظیمات دنیای کوچولوها</b><button type="button" onclick="toggleSettings()">بستن ×</button></div>
+ <div class="setting-row"><label>🎨 تم رنگی برنامه</label><div class="theme-swatches">
+ <button style="background:#e7f7ff" onclick="setTheme('rainbow')">🌈 رنگین‌کمانی</button>
+ <button style="background:#ffe9df" onclick="setTheme('peach')">🍑 هلویی</button>
+ <button style="background:#e1f8ed" onclick="setTheme('mint')">🌿 نعنایی</button>
+ <button style="background:#eee7ff" onclick="setTheme('lavender')">🪻 یاسی</button>
+ <button style="background:#fff3c9" onclick="setTheme('sunshine')">☀️ آفتابی</button></div></div>
+ <div class="setting-row"><label for="moduleSound">🎵 صدای ورود به ماژول</label><select id="moduleSound"><option value="bell">🔔 زنگوله ملایم</option><option value="pop">🫧 حباب شاد</option><option value="xylophone">🎶 زایلوفون</option><option value="off">🔇 بی‌صدا</option></select></div>
+ <div class="setting-row"><label for="speechRate">🗣 سرعت گفتار</label><select id="speechRate"><option value="slow">آرام</option><option value="normal">معمولی</option><option value="fast">کمی تندتر</option></select></div>
+ <div class="setting-row"><label for="largeText">🔎 اندازه نوشته</label><select id="largeText"><option value="normal">معمولی</option><option value="large">درشت</option><option value="xlarge">خیلی درشت</option></select></div>
+ <div class="setting-row"><label for="reduceMotion">✨ حرکت‌های صفحه</label><select id="reduceMotion"><option value="on">حرکت‌های شاد</option><option value="off">حرکت کمتر</option></select></div>
+ <div class="setting-row"><button type="button" class="primary" onclick="saveAppSettings()">ذخیره تنظیمات</button></div>
+ <p class="muted">تنظیمات فقط روی همین دستگاه ذخیره می‌شوند.</p>
+</aside><main>
 <header><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.2.2</p></header>
 <section class="noPrint" id="deviceTools" style="text-align:center">
  <div><b>آماده‌سازی روی گوشی</b></div>
@@ -47,12 +74,19 @@ body.module-modal-open:before{content:"";position:fixed;inset:0;background:rgba(
  <button class="primary" onclick="saveProfile()">ذخیره و ورود به دنیای من</button>
 </section>
 <h2 id="hello" class="center"></h2><p id="ageNote" class="center muted"></p>
-<div class="sound-settings noPrint"><label for="moduleSound">🎵 صدای انتخابی کودک</label><select id="moduleSound" aria-label="انتخاب صدای کلیک ماژول"><option value="bell">🔔 زنگوله ملایم</option><option value="pop">🫧 حباب شاد</option><option value="xylophone">🎶 زایلوفون</option><option value="off">🔇 بدون صدا</option></select><span class="muted">انتخاب روی همین دستگاه ذخیره می‌شود.</span></div>
+
 <nav class="noPrint"><button onclick="show('mission')">⭐ مأموریت امروز</button><button onclick="show('feelings')">💛 احساسات</button><button onclick="show('learn')">🍎 آموزش</button><button onclick="show('stories')">📖 قصه</button><button onclick="show('opposites')">↔️ متضادها</button><button onclick="show('grow')">🌱 رشد</button><button onclick="show('hygiene')">🧼 بهداشت</button><button onclick="show('songs')">🎵 شعر و سرود</button><button onclick="show('print')">🖨 کاربرگ PDF</button><button onclick="show('teacher')">👩‍🏫 مربی</button><button onclick="show('science')">🔬 علوم</button><button onclick="show('math')">🔢 ریاضی</button><button onclick="show('language')">🔤 زبان</button><button onclick="show('movement')">🤸 حرکت</button><button onclick="show('social')">🤝 مهارت اجتماعی</button><button onclick="show('safety')">🛟 ایمنی</button><button onclick="show('art')">🎨 هنر</button><button onclick="show('growth')">📊 کارنامه رشد</button><button onclick="show('games')">🎮 بازی و سرگرمی</button><button onclick="show('sources')">📚 منابع</button><button onclick="show('privacy')">🔒 حریم خصوصی</button></nav>
 <section id="panel" class="panel" aria-live="polite"></section><p id="status" class="center muted noPrint"></p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
+function toggleSettings(){const d=$('settingsDrawer');if(d)d.classList.toggle('open')}
+function setTheme(theme){document.body.dataset.theme=theme;try{localStorage.setItem('littleWorldTheme',theme)}catch(e){}}
+function saveAppSettings(){const s={sound:$('moduleSound')?.value||'bell',rate:$('speechRate')?.value||'normal',text:$('largeText')?.value||'normal',motion:$('reduceMotion')?.value||'on'};try{localStorage.setItem('littleWorldSettings',JSON.stringify(s));localStorage.setItem('littleWorldModuleSound',s.sound)}catch(e){};applyAppSettings(s);$('status').textContent='تنظیمات ذخیره شد 🌈';}
+function applyAppSettings(s){if(!s)return;if($('moduleSound'))$('moduleSound').value=s.sound||'bell';if($('speechRate'))$('speechRate').value=s.rate||'normal';if($('largeText'))$('largeText').value=s.text||'normal';if($('reduceMotion'))$('reduceMotion').value=s.motion||'on';document.documentElement.style.fontSize=s.text==='xlarge'?'19px':s.text==='large'?'18px':'';document.body.style.scrollBehavior=s.motion==='off'?'auto':'smooth';}
+function loadAppSettings(){let s={};try{s=JSON.parse(localStorage.getItem('littleWorldSettings')||'{}')}catch(e){};let theme='rainbow';try{theme=localStorage.getItem('littleWorldTheme')||'rainbow'}catch(e){};setTheme(theme);applyAppSettings(s)}
+function jalaliDate(value,withDay=true){if(!value)return '—';const parts=String(value).slice(0,10).split('-').map(Number);if(parts.length<2||!parts[0]||!parts[1])return value;const d=parts.length>2&&parts[2]?new Date(parts[0],parts[1]-1,parts[2]):new Date(parts[0],parts[1]-1,1);try{return new Intl.DateTimeFormat('fa-IR-u-ca-persian',{year:'numeric',month:'long',...(withDay?{day:'numeric'}:{})}).format(d)}catch(e){return value}}
+
 let child='دوست کوچولو',childEn='little friend',age=0,cardIndex=0,growIndex=0,songIndex=0;
 const ageNames=['۱ تا ۲ سال','۲ تا ۳ سال','۳ تا ۴ سال','۴ تا ۵ سال','۵ تا ۶ سال'];
 const ageWays=[
@@ -425,10 +459,10 @@ show=function(tab){currentModule=tab;let p=$('panel');if(tab==='privacy'){$('pan
   const da=periods[0]||today,db=periods[periods.length-1]||today;
   p.innerHTML=`<div class="center"><span class="tag">پرونده رشد فردی · ${child}</span><h2>📊 کارنامه رشد کودک</h2><p class="muted">ارزیابی بر پایه مشاهده در موقعیت‌های واقعی؛ نه آزمون، تشخیص یا مقایسه با دیگر کودکان.</p></div>
   <div class="card"><h3>ثبت مشاهده جدید</h3><div class="growth-form">
-  <label>دوره ارزیابی<input id="growthPeriod" type="month" value="${today}"></label>
+  <label>دوره ارزیابی (شمسی)<input id="growthPeriod" type="month" value="${today}"><span class="jalali-note" id="growthPeriodJalali"></span></label>
   <label>حوزه رشد<select id="growthDomain" onchange="updateGrowthIndicators()">${domains.map((d,i)=>`<option value="${i}">${d}</option>`).join('')}</select></label>
   <label>سطح مشاهده<select id="growthLevel"><option value="1">۱ · هنوز مشاهده نشده / نیازمند همراهی کامل</option><option value="2">۲ · با راهنمایی و یادآوری</option><option value="3">۳ · اغلب مستقل</option><option value="4">۴ · مستقل در موقعیت‌های متنوع</option></select></label>
-  <label>تاریخ مشاهده<input id="growthDate" type="date" value="${new Date().toISOString().slice(0,10)}"></label></div>
+  <label>تاریخ مشاهده (نمایش شمسی)<input id="growthDate" type="date" value="${new Date().toISOString().slice(0,10)}"><span class="jalali-note" id="growthDateJalali"></span></label></div>
   <label style="display:flex;flex-direction:column;gap:4px;margin-top:8px">شاخص متناسب با گروه سنی فعلی (${ageBandLabels[age]||ageBandLabels[0]})<select id="growthIndicator"></select></label>
   <label style="display:flex;flex-direction:column;gap:4px;margin-top:8px">شرح رفتار یا نمونه مشاهده<textarea id="growthNote" rows="3" placeholder="مثلاً هنگام بازی گروهی توانست نوبت را رعایت کند..."></textarea></label>
   <button class="primary" onclick="saveGrowth()">ذخیره مشاهده</button><p class="report-note">سطح ۱ به معنی ضعف یا تأخیر نیست؛ ممکن است فرصت مشاهده کافی نبوده باشد. برای هر سطح، یک نمونه واقعی ثبت کنید.</p></div>
@@ -489,7 +523,7 @@ window.importGrowth=function(event){const file=event.target.files?.[0];if(!file)
   };
 
 window.exportGrowth=function(){let records=[];try{records=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}const backup={app:'DonyayeKuchoolooha',version:2,child,profile:{child,childEn,age},exportedAt:new Date().toISOString(),records};const filename='little-world-growth-'+(child.replace(/[^\p{L}\p{N}-]/gu,'_')||'child')+'.json';const json=JSON.stringify(backup,null,2);if(window.AndroidBridge&&typeof window.AndroidBridge.shareJson==='function'){window.AndroidBridge.shareJson(json,filename);return;}let blob=new Blob([json],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);};
-  window.renderGrowthHistory=function(){let all=[];try{all=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}let box=$('growthHistory');if(!box)return;box.innerHTML=all.length?all.slice().reverse().slice(0,40).map(r=>`<div class="metric"><b>${domains[r.domain]}</b> · ${r.period} · سطح ${r.level}/۴ <p class="small">${safeText(r.indicator||'')}<br>${r.date} — ${safeText(r.note||'بدون توضیح')}</p></div>`).join(''):'<p class="muted">هنوز مشاهده‌ای ثبت نشده است.</p>';};
+  window.renderGrowthHistory=function(){let all=[];try{all=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}let box=$('growthHistory');if(!box)return;box.innerHTML=all.length?all.slice().reverse().slice(0,40).map(r=>`<div class="metric"><b>${domains[r.domain]}</b> · ${jalaliDate(r.period+'-01',false)} · سطح ${r.level}/۴ <p class="small">${safeText(r.indicator||'')}<br>${r.date} — ${safeText(r.note||'بدون توضیح')}</p></div>`).join(''):'<p class="muted">هنوز مشاهده‌ای ثبت نشده است.</p>';};
   window.updateGrowthIndicators();window.renderGrowthHistory();window.compareGrowth();finishModuleView(tab);return;
  }
  if(tab==='games'){
@@ -543,7 +577,7 @@ window.exportGrowth=function(){let records=[];try{records=JSON.parse(localStorag
 
 
 </script><script>
-restoreProfile();show('learn');initialPageLoad=false;
+restoreProfile();loadAppSettings();show('learn');initialPageLoad=false;
 let deferredInstallPrompt=null;
 const installButton=document.getElementById('installApp');
 const installHelp=document.getElementById('installHelp');
