@@ -136,3 +136,32 @@ The female Persian/English offline neural voice has not been integrated. Existin
 - Current verification: inline JavaScript syntax check passed. The first GitHub Actions validation attempts failed at the app-assets/navigation validation step; a follow-up compatibility fix was committed. Recheck the latest workflow and exercise photo selection, profile switching, backup import/export, and growth history before calling this device-verified.
 - Privacy/release follow-up: document guardian consent for storing children's images, provide a clear photo removal action, and test storage quota behavior on low-end Android devices. True AI image stylization requires a separately reviewed on-device model or explicitly consented image-processing service.
 - Follow-up source/CI check: the family-profile smoke test now exercises the intended add-child flow and child-ID-scoped growth records. Inline JavaScript parses, three-child profile switching and age restoration work in the mock browser, the growth chart renders saved/missing observations, and all 22 tabs render across five age bands. The repository CI still fails a separate existing content release gate: `expanded.stories` currently contains 20 entries while the validator requires 40. The 40-entry song bank and 40+ learning-module inventory pass the local source-level count check. Do not attribute the remaining CI failure to the family portrait feature.
+
+
+## Latest source audit — 2026-12-04
+
+This audit supersedes earlier interim notes in this file that mention a 20-story bank or failed pre-expansion CI runs.
+
+### Verified in source and CI
+- The app has 22 navigation sections, Persian RTL layout, selectable cheerful themes, and five age bands.
+- CI validates 40+ distinct entries in science, mathematics, language, movement, social skills, safety, art, hygiene, and independent life skills.
+- Feelings and daily missions expose their full 40-item banks. The module overlay previously bypassed the full mission list; routing has been corrected. The feelings tab now opens the full 40-card bank instead of a shorter 22-item preview.
+- The teacher bank contains eight plans for each of the five age bands (40 total).
+- The story bank contains 40 distinct stories; the song/poem bank contains 40 entries; vocabulary and game challenge banks pass their configured gates.
+- The radial growth chart uses saved observations and keeps missing domains missing. Child-specific growth storage and the three-child profile-switch smoke test pass.
+- Module-entry sounds are generated locally (bell, pop, xylophone, or silent), and module content opens in an in-place overlay with a return control.
+- Persian-calendar labels are used for date displays, but native date/month input controls may still show the device Gregorian picker.
+- Mother and child portraits are stored locally and shown as a pair. Current appearance presets are CSS filters, not true AI face-preserving transformations.
+
+### Latest build evidence
+- GitHub Actions run 47292250153 completed successfully: source validation, Android debug APK build, ONNX speech-asset verification, and artifact upload all passed.
+- The uploaded test artifact is approximately 56.3 MB. This proves compilation and packaging, not physical-device audio quality or photo behavior.
+
+### Remaining release gates
+- Physical Android clean-install and airplane-mode tests for Persian and English speech, including naturalness, pronunciation, latency, memory use, and restart behavior.
+- Guardian consent/removal, photo persistence, low-storage, and profile-switch tests on real devices.
+- A true face-faithful cartoon transformation requires a privacy-reviewed on-device model; current CSS presets do not satisfy that requirement.
+- Final human review of Persian children's poems for meter, natural rhyme, and spoken rhythm.
+- Fully Persian-calendar date-entry controls if native Gregorian date/month pickers are not acceptable.
+
+Do not distribute the current CI artifact as a final release until these remaining gates are completed. It is an internal build candidate only.
