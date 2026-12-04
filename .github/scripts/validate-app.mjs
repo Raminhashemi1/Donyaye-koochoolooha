@@ -37,6 +37,10 @@ if (activity.includes('AvaCore')) throw new Error('Obsolete AvaCore dependency w
 if (activity.includes('englishToSpeech') || activity.includes('englishTtsReady')) throw new Error('The activity must use one bilingual TTS instance.');
 if (activity.includes('new TextToSpeech(this') || !activity.includes('ensureTtsInitialized()')) throw new Error('TTS must be initialized lazily after an explicit speech request, not during cold start.');
 for (const marker of ['AndroidBridge', 'createPrintDocumentAdapter', 'onShowFileChooser', 'shareJson']) if (!activity.includes(marker)) throw new Error('Android activity missing: ' + marker);
+if (!activity.includes('params.getAcceptTypes()') || activity.includes('picker.setType("application/json")')) throw new Error('Android file picker must honor WebView image/document MIME types, not force JSON.');
+if (!html.includes("arr=arr.filter((item,index)=>index%5===age)")) throw new Error('Stories must be separated into distinct age-band pools.');
+if (!html.includes('window.alphabetIndex') || !html.includes('حرف بعدی →') || !html.includes("item[2].slice(0,visibleExamples)")) throw new Error('Alphabet lesson must show one letter at a time with age-adjusted examples.');
+if (!speechService.includes('Do not load the three ONNX sessions') || !speechService.includes('Log.e("TinyAvaTtsService", "Offline synthesis failed')) throw new Error('Offline speech must lazy-load models and report synthesis failures.');
 const appGradle = fs.readFileSync(path.join(root, 'app/build.gradle'), 'utf8');
 for (const marker of ['downloadTinyAvaAssets', 'tiny-ava-v2.onnx', 'g2p_encoder.onnx', 'g2p_decoder.onnx', 'lexicon_en.tsv', 'onnxruntime-android']) {
   if (!appGradle.includes(marker)) throw new Error('Offline speech build configuration missing: ' + marker);
@@ -46,6 +50,7 @@ for (const marker of ['.tts.TinyAvaApp', '.tts.TinyAvaTtsService', 'android.perm
 }
 const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaTtsService.kt'), 'utf8');
 const speechApp = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaApp.kt'), 'utf8');
+const speechService = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/TinyAvaTtsService.kt'), 'utf8');
 const speechNormalizer = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/tts/engine/PersianTextNormalizer.kt'), 'utf8');
 for (const marker of ['TextToSpeechService', 'parisaVoice', 'manaVoice', 'mayaVoice', 'synthesizeSentence',
   'ageBandPauseMs', 'agePitchRange', 'streamAgeAdjustedPause']) {
