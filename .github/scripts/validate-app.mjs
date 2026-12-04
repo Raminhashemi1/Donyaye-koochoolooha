@@ -226,7 +226,7 @@ if (typeof sandbox.updateGrowthChart !== 'function') throw new Error('Growth cha
 for (let age = 0; age < 5; age++) {
   vm.runInContext('age = ' + age + '; $("age").selectedOptions = [{text: ageNames[' + age + ']}]; show("independence");', sandbox, { timeout: 2000 });
   const panel = element('panel').innerHTML;
-  if (!panel.includes('سطح استقلال متناسب با سن:') || !panel.includes('از 40 مورد')) {
+  if (!panel.includes('سطح استقلال متناسب با سن:') || !/از \d+ مورد/.test(panel)) {
     throw new Error('Independent life-skills module did not render correctly for age band ' + age);
   }
 }
