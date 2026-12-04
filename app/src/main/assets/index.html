@@ -387,6 +387,14 @@ show=function(tab){currentModule=tab;let p=$('panel');if(tab==='privacy'){$('pan
   ];
 
   const key='littleWorldGrowth_'+child;let records=[];try{records=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+  const observed=domains.map((name,i)=>{const vals=records.filter(r=>r.domain===i).map(r=>Number(r.level)).filter(v=>v>=1&&v<=4);return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;});
+  const cx=150,cy=140,radius=96;
+  const point=(i,value)=>{const a=(-Math.PI/2)+(Math.PI*2*i/domains.length),rr=radius*(value||0)/4;return [cx+rr*Math.cos(a),cy+rr*Math.sin(a)];};
+  const grid=[1,2,3,4].map(level=>{const pts=domains.map((_,i)=>point(i,level)).map(p=>p.join(',')).join(' ');return '<polygon points="'+pts+'" fill="none" stroke="#d7e5ed" stroke-width="1"/>';}).join('');
+  const axes=domains.map((name,i)=>{const [x,y]=point(i,4),[lx,ly]=point(i,4.55);return '<line x1="'+cx+'" y1="'+cy+'" x2="'+x+'" y2="'+y+'" stroke="#b9cfdb"/><text x="'+lx+'" y="'+ly+'" font-size="8" text-anchor="middle" fill="#29475b">'+(i+1)+'</text>';}).join('');
+  const validPoints=observed.map((v,i)=>v===null?null:point(i,v)).filter(Boolean);
+  const radar=validPoints.length>=3?'<polygon points="'+observed.map((v,i)=>v===null?null:point(i,v).join(',')).filter(Boolean).join(' ')+'" fill="#9bd1ec" fill-opacity=".48" stroke="#4587a8" stroke-width="2"/>':'';
+  const radarChart='<div class="center"><svg viewBox="0 0 300 280" role="img" aria-label="نمودار شعاعی مشاهدات رشد" style="width:100%;max-width:340px;height:auto">'+grid+axes+radar+'<circle cx="'+cx+'" cy="'+cy+'" r="3" fill="#4587a8"/></svg><p class="muted">شماره‌های پیرامون نمودار به ترتیب حوزه‌های فهرست‌شده در پایین هستند. فقط حوزه‌های دارای مشاهده رسم شده‌اند؛ داده خالی امتیاز صفر نمی‌گیرد.</p><div style="text-align:right">'+domains.map((d,i)=>'<div class="metric"><b>'+(i+1)+'. '+d+'</b><span style="float:left">'+(observed[i]===null?'بدون مشاهده':observed[i].toFixed(1)+' از ۴')+'</span></div>').join('')+'</div></div>';
   const today=new Date().toISOString().slice(0,7),periods=[...new Set(records.map(r=>r.period))].sort();
   const da=periods[0]||today,db=periods[periods.length-1]||today;
   p.innerHTML=`<div class="center"><span class="tag">پرونده رشد فردی · ${child}</span><h2>📊 کارنامه رشد کودک</h2><p class="muted">ارزیابی بر پایه مشاهده در موقعیت‌های واقعی؛ نه آزمون، تشخیص یا مقایسه با دیگر کودکان.</p></div>
@@ -398,7 +406,7 @@ show=function(tab){currentModule=tab;let p=$('panel');if(tab==='privacy'){$('pan
   <label style="display:flex;flex-direction:column;gap:4px;margin-top:8px">شاخص متناسب با گروه سنی فعلی (${ageBandLabels[age]||ageBandLabels[0]})<select id="growthIndicator"></select></label>
   <label style="display:flex;flex-direction:column;gap:4px;margin-top:8px">شرح رفتار یا نمونه مشاهده<textarea id="growthNote" rows="3" placeholder="مثلاً هنگام بازی گروهی توانست نوبت را رعایت کند..."></textarea></label>
   <button class="primary" onclick="saveGrowth()">ذخیره مشاهده</button><p class="report-note">سطح ۱ به معنی ضعف یا تأخیر نیست؛ ممکن است فرصت مشاهده کافی نبوده باشد. برای هر سطح، یک نمونه واقعی ثبت کنید.</p></div>
-  <div class="card"><h3>مقایسه دو دوره زمانی</h3><div class="growth-form"><label>دوره اول<input id="periodA" type="month" value="${da}"></label><label>دوره دوم<input id="periodB" type="month" value="${db}"></label></div><button onclick="compareGrowth()">نمایش مقایسه</button><div id="growthComparison"></div></div>
+  <div class="card"><h3>نمودار دایره‌ای/شعاعی مشاهدات رشد</h3>${radarChart}</div>\n  <div class="card"><h3>مقایسه دو دوره زمانی</h3><div class="growth-form"><label>دوره اول<input id="periodA" type="month" value="${da}"></label><label>دوره دوم<input id="periodB" type="month" value="${db}"></label></div><button onclick="compareGrowth()">نمایش مقایسه</button><div id="growthComparison"></div></div>
   <div class="card"><h3>🗓 گزارش سه‌ماهه خودکار</h3>
   <p class="report-note">ماه پایانی دوره را انتخاب کنید؛ گزارش، مشاهدات سه ماه منتهی به آن ماه را خلاصه می‌کند.</p>
   <label>ماه پایانی دوره<input id="quarterEnd" type="month" value="${today}"></label>
