@@ -82,7 +82,22 @@ public class MainActivity extends Activity {
                 filePathCallback = callback;
                 Intent picker = new Intent(Intent.ACTION_OPEN_DOCUMENT);
                 picker.addCategory(Intent.CATEGORY_OPENABLE);
-                picker.setType("application/json");
+                String[] acceptedTypes = params == null ? new String[0] : params.getAcceptTypes();
+                java.util.LinkedHashSet<String> mimeTypes = new java.util.LinkedHashSet<>();
+                if (acceptedTypes != null) {
+                    for (String type : acceptedTypes) {
+                        if (type != null && !type.trim().isEmpty()) mimeTypes.add(type.trim());
+                    }
+                }
+                if (mimeTypes.isEmpty()) {
+                    picker.setType("*/*");
+                } else if (mimeTypes.size() == 1) {
+                    picker.setType(mimeTypes.iterator().next());
+                } else {
+                    picker.setType("*/*");
+                    picker.putExtra(Intent.EXTRA_MIME_TYPES, mimeTypes.toArray(new String[0]));
+                }
+                picker.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try {
                     startActivityForResult(picker, FILE_PICKER_REQUEST);
                     return true;
