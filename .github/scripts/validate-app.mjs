@@ -77,14 +77,15 @@ vm.createContext(sandbox);
 vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
 const inventory = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, items.length]))`, sandbox);
 const requiredLearningModules = ['science','math','language','movement','social','safety','art','hygiene'];
-const shortModules = requiredLearningModules.filter(key => (inventory[key] || 0) < 40);
+const moduleUniqueness = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, new Set(items.map(item => String(item[1] || '').trim().toLocaleLowerCase())).size]))`, sandbox);
+const shortModules = requiredLearningModules.filter(key => (inventory[key] || 0) < 40 || (moduleUniqueness[key] || 0) < 40);
 if (shortModules.length) {
-  const report = shortModules.map(key => key + ': ' + (inventory[key] || 0) + '/40').join(', ');
+  const report = shortModules.map(key => key + ': ' + (inventory[key] || 0) + '/40 total, ' + (moduleUniqueness[key] || 0) + '/40 unique titles').join(', ');
   throw new Error('Learning content release gate: every module needs at least 40 distinct items. Current counts: ' + report);
 }
-const contentArrays = vm.runInContext(`({ stories: stories.length, songs: songsByAge.reduce((sum, group) => sum + group.length, 0) })`, sandbox);
-if (contentArrays.stories < 40) throw new Error('Story release gate: at least 40 distinct stories required; found ' + contentArrays.stories + '.');
-if (contentArrays.songs < 40) throw new Error('Song/poem release gate: at least 40 reviewed entries required; found ' + contentArrays.songs + '.');
+const contentArrays = vm.runInContext(`({ stories: stories.length, uniqueStories: new Set(stories.map(item => String(item[1] || '').trim().toLocaleLowerCase())).size, songs: songsByAge.reduce((sum, group) => sum + group.length, 0), uniqueSongs: new Set(songsByAge.flat().map(item => String(item.title || '').trim().toLocaleLowerCase())).size })`, sandbox);
+if (contentArrays.stories < 40 || contentArrays.uniqueStories < 40) throw new Error('Story release gate: at least 40 distinct stories required; found ' + contentArrays.stories + ' total / ' + contentArrays.uniqueStories + ' unique.');
+if (contentArrays.songs < 40 || contentArrays.uniqueSongs < 40) throw new Error('Song/poem release gate: at least 40 distinct entries required; found ' + contentArrays.songs + ' total / ' + contentArrays.uniqueSongs + ' unique.');
 for (let age = 0; age < 5; age++) {
   vm.runInContext('age = ' + age + '; $("age").selectedOptions = [{text: ageNames[' + age + ']}];', sandbox);
   for (const tab of expectedTabs) {
@@ -94,6 +95,9 @@ for (let age = 0; age < 5; age++) {
 }
 const learningVocabCounts = vm.runInContext('lessons.map(group => group.length)', sandbox);
 if (learningVocabCounts.some(count => count < 40)) throw new Error('Vocabulary module release gate: every age band needs at least 40 items; found ' + learningVocabCounts.join(', ') + '.');
+for (const tab of ['mission', 'feelings', 'teacher']) {
+  vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
+}
 const additionalCounts = {
   hygiene: inventory.hygiene || 0,
   opposites: vm.runInContext('oppositesBank.length', sandbox),
@@ -101,8 +105,14 @@ const additionalCounts = {
   missions: sandbox._missionCount || 0,
   teacherPlans: sandbox._teacherPlanCount || 0
 };
-const gameChallengeCount = vm.runInContext('gameQuizBank.length', sandbox);
-if (gameChallengeCount < 40) throw new Error('Games module release gate: at least 40 distinct quiz challenges required; found ' + gameChallengeCount + '.');
+const gameBankMatch = html.match(/const gameQuizBank\s*=\s*(\[[\s\S]*?\])\s*;\s*let gameQuizIndex/);
+if (!gameBankMatch) throw new Error('Games module release gate: quiz challenge bank was not found.');
+let gameQuizBank;
+try { gameQuizBank = JSON.parse(gameBankMatch[1]); }
+catch (error) { throw new Error('Games module quiz challenge bank is not valid JSON: ' + error.message); }
+const gameChallengeCount = gameQuizBank.length;
+const uniqueGameChallenges = new Set(gameQuizBank.map(item => String(item.q || '').trim().toLocaleLowerCase()));
+if (gameChallengeCount < 40 || uniqueGameChallenges.size < 40) throw new Error('Games module release gate: at least 40 distinct quiz challenges required; found ' + gameChallengeCount + ' total / ' + uniqueGameChallenges.size + ' unique.');
 const shortAdditional = Object.entries(additionalCounts).filter(([, count]) => count < 40);
 if (shortAdditional.length) throw new Error('Core module 40-item release gate: ' + shortAdditional.map(([name, count]) => name + ': ' + count + '/40').join(', '));
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
