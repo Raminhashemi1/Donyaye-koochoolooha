@@ -331,7 +331,7 @@ public class MainActivity extends Activity {
             if (webView != null) {
                 webView.evaluateJavascript("window.onNativeSpeechStatus && window.onNativeSpeechStatus('" + state + "')", null);
             }
-        });
+        }, getPackageName());
     }
 
     private void flushPendingSpeech() {
