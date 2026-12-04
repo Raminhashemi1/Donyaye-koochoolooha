@@ -214,6 +214,29 @@ if (shortModules.length) {
     (moduleContentUniqueness[key] || 0) + '/40 unique content/activity records').join(', ');
   throw new Error('Learning content release gate: every module needs at least 40 distinct items with non-duplicated learning content and activities. Current counts: ' + report);
 }
+// Exercise the interactive circular life-cycle module, its stage rotation, and all seven cycle choices.
+vm.runInContext("age=0; growIndex=3; show('grow')", sandbox, { timeout: 3000 });
+let cycleMarkup = element('panel').innerHTML;
+if (!cycleMarkup.includes('life-cycle-wheel') || !cycleMarkup.includes('مرحله 1 از 5') || !cycleMarkup.includes('🌱') ||
+    !cycleMarkup.includes('مرحله بعدی') || !cycleMarkup.includes('life-cycle-orbit')) {
+  throw new Error('Life-cycle module must open at stage one in a circular interactive layout.');
+}
+vm.runInContext('window.moveLifeCycleStage(1)', sandbox, { timeout: 2000 });
+cycleMarkup = element('panel').innerHTML;
+if (!cycleMarkup.includes('مرحله 2 از 5') || !cycleMarkup.includes('جوانه')) throw new Error('Life-cycle next-stage control did not advance and rotate the cycle.');
+vm.runInContext('window.moveLifeCycleStage(-1)', sandbox, { timeout: 2000 });
+if (!element('panel').innerHTML.includes('مرحله 1 از 5')) throw new Error('Life-cycle previous-stage control did not return to the first stage.');
+const lifeCycleChecks = vm.runInContext(`Object.fromEntries(['plant','butterfly','frog','chicken','sunflowers','cherry','ladybug'].map(key => {
+  window.changeLifeCycle(key);
+  return [key, { count: lifeCycles[key].items.length, rendered: $('panel').innerHTML.includes(lifeCycles[key].title), startsAtOne: $('panel').innerHTML.includes('مرحله 1 از ' + lifeCycles[key].items.length) }];
+}))`, sandbox, { timeout: 3000 });
+for (const [key, result] of Object.entries(lifeCycleChecks)) {
+  if (!result.rendered || !result.startsAtOne || result.count < 4) throw new Error('Life-cycle option failed to render from its first stage: ' + key);
+}
+vm.runInContext("window.changeLifeCycle('ladybug'); window.setLifeCycleStage(4); window.moveLifeCycleStage(1)", sandbox, { timeout: 2000 });
+if (!element('panel').innerHTML.includes('مرحله 1 از 5')) throw new Error('Life-cycle next-stage control must wrap from the final stage to the first.');
+vm.runInContext("age=4; window.changeLifeCycle('cherry')", sandbox, { timeout: 2000 });
+if (!element('panel').innerHTML.includes('پیش‌بینی کند')) throw new Error('Life-cycle learning guidance does not adapt to the oldest age band.');
 // Exercise the illustrated growth wheel with saved and missing observations.
 vm.runInContext("show('growth')", sandbox, { timeout: 3000 });
 const emptyGrowthMarkup = element('panel').innerHTML;
