@@ -12,6 +12,10 @@ A Persian/English, play-based learning app for children ages 1–6. The same HTM
 - Native Android printing and JSON backup sharing
 - PWA manifest and offline service worker
 
+## Product roadmap and handoff
+
+The agreed next-stage requirements (offline embedded Persian/English educator voice, 40+ distinct items per module, original metrical children's poems, and a circular growth chart) are tracked in [docs/PROJECT_ROADMAP_AND_HANDOFF.md](docs/PROJECT_ROADMAP_AND_HANDOFF.md). The offline voice design and release gates are in [docs/OFFLINE_TTS_ARCHITECTURE.md](docs/OFFLINE_TTS_ARCHITECTURE.md). These are specifications; do not assume the features are implemented until verified in code and on devices.
+
 ## Build a test APK
 Push to the main branch, or run Actions and select Build Donyaye Koochoolooha APK. Download the Donyaye-Koochoolooha-APK artifact from the completed workflow.
 
