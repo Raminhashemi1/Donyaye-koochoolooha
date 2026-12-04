@@ -105,7 +105,7 @@ const emptyGrowthMarkup = element('panel').innerHTML;
 for (const marker of ['growthChartPeriod', 'growthRadialChart', 'growthArrow', 'بدون مشاهده']) {
   if (!emptyGrowthMarkup.includes(marker)) throw new Error('Growth wheel missing required UI marker: ' + marker);
 }
-const growthChild = vm.runInContext('child', sandbox);
+const growthChild = vm.runInContext('activeChildId', sandbox);
 sandbox.localStorage.setItem('littleWorldGrowth_' + growthChild, JSON.stringify([
   { period: '2026-11', domain: 0, level: 3, date: '2026-11-05', indicator: 'sample', note: 'sample observation' },
   { period: '2026-12', domain: 0, level: 4, date: '2026-12-05', indicator: 'sample', note: 'sample observation' }
