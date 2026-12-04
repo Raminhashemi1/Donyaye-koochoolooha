@@ -9,7 +9,7 @@ if (inlineScripts.length < 2) throw new Error('Expected application and PWA scri
 for (const script of inlineScripts) new Function(script);
 const nav = (html.match(/<nav[^>]*>([\s\S]*?)<\/nav>/i) || [])[1] || '';
 const tabs = [...nav.matchAll(/onclick="show\('([^']+)'\)"/g)].map(match => match[1]);
-const expectedTabs = ['mission','feelings','learn','stories','opposites','grow','hygiene','songs','print','teacher','science','math','language','movement','social','safety','art','growth','games','sources','privacy'];
+const expectedTabs = ['mission','feelings','learn','stories','opposites','grow','hygiene','independence','songs','print','teacher','science','math','language','movement','social','safety','art','growth','games','sources','privacy'];
 const missingTabs = expectedTabs.filter(tab => !tabs.includes(tab));
 if (missingTabs.length) throw new Error('Missing tabs: ' + missingTabs.join(', '));
 for (const symbol of ['ageNames','ageWays','indices','currentModule','cleanName','printDocument','clearLocalData']) {
@@ -76,7 +76,7 @@ sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
 const inventory = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, items.length]))`, sandbox);
-const requiredLearningModules = ['science','math','language','movement','social','safety','art','hygiene'];
+const requiredLearningModules = ['science','math','language','movement','social','safety','art','hygiene','independence'];
 const moduleUniqueness = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, new Set(items.map(item => String(item[1] || '').trim().toLocaleLowerCase())).size]))`, sandbox);
 const shortModules = requiredLearningModules.filter(key => (inventory[key] || 0) < 40 || (moduleUniqueness[key] || 0) < 40);
 if (shortModules.length) {
