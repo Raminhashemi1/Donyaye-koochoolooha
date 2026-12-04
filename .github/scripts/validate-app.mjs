@@ -268,10 +268,10 @@ const poemRenderSmoke = vm.runInContext(`(() => {
   indices.songs = 0;
   show('songs');
   const first = $('panel').innerHTML;
-  indices.songs = expanded.songs.length - 1;
+  indices.songs = songsByAge[0].length - 1;
   show('songs');
   const last = $('panel').innerHTML;
-  return { first, last, count: expanded.songs.length };
+  return { first, last, count: songsByAge[0].length };
 })()`, sandbox, { timeout: 3000 });
 const poemRenderChecks = {
   firstHasTitle: poemRenderSmoke.first.includes(String(vm.runInContext('expanded.songs[0][1]', sandbox))),
