@@ -514,7 +514,7 @@ const en=['zero','one','two','three','four','five','six','seven','eight','nine',
 const ex=['هیچ سیبی','یک سیب','دو سیب','سه سیب','چهار سیب','پنج سیب','شش ستاره','هفت ماهی','هشت توپ','نه گل','ده قلب'];
 speak(kind===1?en[index]:kind===2?ex[index]:fa[index],kind===1?'en-US':'fa-IR');
 };
-function showExpanded(tab){let arr=expanded[tab];if(!arr)return false;if(tab==='stories')arr=arr.filter((item,index)=>index%5===age);if(!arr.length)return false;let i=(indices[tab]||0)%arr.length,x=arr[i];let [icon,title,en,pron,fa,enText,activity,worksheet]=x;
+function showExpanded(tab){let arr=expanded[tab];if(!arr)return false;/* Keep every expanded activity in one non-overlapping age-band pool. */arr=arr.filter((item,index)=>index%5===age);if(!arr.length)return false;let i=(indices[tab]||0)%arr.length,x=arr[i];let [icon,title,en,pron,fa,enText,activity,worksheet]=x;
 if(tab==='math'){
 const nums=[
 ['۰','صفر','Zero','هیچ سیبی','—','Zero means none.'],
