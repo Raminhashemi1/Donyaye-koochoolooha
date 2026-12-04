@@ -39,7 +39,9 @@ class TinyAvaTtsService : TextToSpeechService() {
     override fun onCreate() {
         super.onCreate()
         engine = (application as TinyAvaApp).engine
-        Thread { runCatching { engine.ensureLoaded() } }.start()
+        // Do not load the three ONNX sessions just because Android binds the TTS service.
+        // The first synthesis request loads them on the TTS worker thread; failures are
+        // reported through SynthesisCallback and do not block app cold start.
     }
 
     override fun onIsLanguageAvailable(lang: String?, country: String?, variant: String?): Int {
@@ -196,7 +198,8 @@ class TinyAvaTtsService : TextToSpeechService() {
                 }
             }
             callback.done()
-        } catch (_: Throwable) {
+        } catch (error: Throwable) {
+            android.util.Log.e("TinyAvaTtsService", "Offline synthesis failed (lang=$reqLang, voice=$reqVoice, chars=${text.length})", error)
             callback.error()
         }
     }
