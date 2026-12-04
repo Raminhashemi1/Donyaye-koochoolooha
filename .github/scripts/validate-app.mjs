@@ -178,8 +178,8 @@ const contentArrays = vm.runInContext(`({
   ageBandSongCounts: songsByAge.map(group => group.length)
 })`, sandbox);
 if (contentArrays.stories < 40 || contentArrays.uniqueStories < 40) throw new Error('Story release gate: at least 40 distinct stories required; found ' + contentArrays.stories + ' total / ' + contentArrays.uniqueStories + ' unique.');
-if (contentArrays.sourceSongs < 40 || contentArrays.renderedSongs < 40 ||
-    contentArrays.uniqueSongTitles < 40 || contentArrays.uniqueSongBodies < 40) {
+if (contentArrays.sourceSongs < 40 || contentArrays.renderedSongs < contentArrays.sourceSongs ||
+    contentArrays.renderedSongs < 40 || contentArrays.uniqueSongTitles < 40 || contentArrays.uniqueSongBodies < 40) {
   throw new Error('Visible song/poem release gate: source and rendered banks each need 40 distinct entries; found source=' +
     contentArrays.sourceSongs + ', rendered=' + contentArrays.renderedSongs + ', unique titles=' +
     contentArrays.uniqueSongTitles + ', unique Persian bodies=' + contentArrays.uniqueSongBodies + '.');
@@ -198,10 +198,10 @@ const poemStructure = vm.runInContext(`songsByAge.flat().every(poem =>
 if (!poemStructure) throw new Error('Every poem needs a title, at least two parallel Persian/English lines, and either valid Persian-script phonetics or no phonetics.');
 const poemRenderSmoke = vm.runInContext(`(() => {
   age = 0;
-  songIndex = 0;
+  indices.songs = 0;
   show('songs');
   const first = $('panel').innerHTML;
-  songIndex = expanded.songs.length - 1;
+  indices.songs = expanded.songs.length - 1;
   show('songs');
   const last = $('panel').innerHTML;
   return { first, last, count: expanded.songs.length };
@@ -210,7 +210,7 @@ const poemRenderChecks = {
   firstHasTitle: poemRenderSmoke.first.includes(String(vm.runInContext('expanded.songs[0][1]', sandbox))),
   firstHasSpeechControl: poemRenderSmoke.first.includes('onclick="speak('),
   lastHasTitle: poemRenderSmoke.last.includes(String(vm.runInContext('expanded.songs[expanded.songs.length - 1][1]', sandbox))),
-  lastHasNext: poemRenderSmoke.last.includes('شعر بعدی'),
+  lastHasNext: poemRenderSmoke.last.includes('مورد بعدی'),
   renderedCountMatches: poemRenderSmoke.count === contentArrays.sourceSongs,
   count: poemRenderSmoke.count,
   sourceCount: contentArrays.sourceSongs
