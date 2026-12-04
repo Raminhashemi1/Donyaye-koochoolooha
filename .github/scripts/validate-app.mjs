@@ -147,6 +147,30 @@ if (vm.runInContext('age', sandbox) !== 0) throw new Error('First child age band
 vm.runInContext('switchChildProfile(' + JSON.stringify(familyIds[2]) + ')', sandbox, { timeout: 2000 });
 if (vm.runInContext('age', sandbox) !== 4) throw new Error('Third child age band did not restore.');
 if (!storageData.has('littleWorldFamilyProfiles_v1') || !storageData.has('littleWorldActiveChild_v1')) throw new Error('Family profiles were not persisted locally.');
+// Simulate an app process restart: discard in-memory state, then restore profiles and photos from local storage.
+vm.runInContext(`(() => {
+  const active = activeProfile();
+  if (!active) throw new Error('No active profile before restart.');
+  active.photo = 'data:image/jpeg;base64,TEST_CHILD_PHOTO';
+  motherPhotoData = 'data:image/jpeg;base64,TEST_MOTHER_PHOTO';
+  familyWrite();
+  familyProfiles = [];
+  activeChildId = '';
+  motherPhotoData = '';
+  familyRead();
+  return { profiles: familyProfiles.length, active: activeProfile()?.child, childPhoto: activeProfile()?.photo, motherPhoto: motherPhotoData };
+})()`, sandbox, { timeout: 2000 });
+if (vm.runInContext('familyProfiles.length', sandbox) !== 3 ||
+    vm.runInContext('activeProfile()?.child', sandbox) !== 'نیما' ||
+    vm.runInContext('activeProfile()?.photo', sandbox) !== 'data:image/jpeg;base64,TEST_CHILD_PHOTO' ||
+    vm.runInContext('motherPhotoData', sandbox) !== 'data:image/jpeg;base64,TEST_MOTHER_PHOTO') {
+  throw new Error('Family profiles, selected child, or local photos did not survive a simulated process restart.');
+}
+vm.runInContext(`window.setFamilyPhotoStyle('watercolor'); familyProfiles = []; activeChildId = ''; motherPhotoData = ''; familyRead(); renderFamilyHome();`, sandbox, { timeout: 2000 });
+if (storageData.get('littleWorldPhotoStyle_v1') !== 'watercolor' ||
+    vm.runInContext("$('familyPhotoStyle').value", sandbox) !== 'watercolor') {
+  throw new Error('Family photo display style did not persist across reload.');
+}
 const inventory = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, items.length]))`, sandbox);
 const requiredLearningModules = ['science','math','language','movement','social','safety','art','hygiene','independence'];
 const moduleUniqueness = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, new Set(items.map(item => String(item[1] || '').trim().toLocaleLowerCase())).size]))`, sandbox);
