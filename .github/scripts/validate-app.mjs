@@ -206,9 +206,17 @@ const poemRenderSmoke = vm.runInContext(`(() => {
   const last = $('panel').innerHTML;
   return { first, last, count: expanded.songs.length };
 })()`, sandbox, { timeout: 3000 });
-if (!poemRenderSmoke.first.includes('شعر و سرود') || !poemRenderSmoke.first.includes('شنیدن فارسی') ||
-    !poemRenderSmoke.last.includes('شعر بعدی') || poemRenderSmoke.count !== contentArrays.sourceSongs) {
-  throw new Error('Visible poem carousel does not render the complete age-banded bank.');
+const poemRenderChecks = {
+  firstHasTitle: poemRenderSmoke.first.includes(String(vm.runInContext('expanded.songs[0][1]', sandbox))),
+  firstHasSpeechControl: /onclick="speak\\(/.test(poemRenderSmoke.first),
+  lastHasTitle: poemRenderSmoke.last.includes(String(vm.runInContext('expanded.songs[expanded.songs.length - 1][1]', sandbox))),
+  lastHasNext: poemRenderSmoke.last.includes('شعر بعدی'),
+  renderedCountMatches: poemRenderSmoke.count === contentArrays.sourceSongs,
+  count: poemRenderSmoke.count,
+  sourceCount: contentArrays.sourceSongs
+};
+if (Object.values(poemRenderChecks).some(value => value === false)) {
+  throw new Error('Visible poem carousel smoke test failed: ' + JSON.stringify(poemRenderChecks));
 }
 if (poemRenderSmoke.first.includes('تلفظ تقریبی: ') && !poemRenderSmoke.first.includes('لیتل')) {
   throw new Error('Poem UI is showing an unverified/empty phonetic guide.');
