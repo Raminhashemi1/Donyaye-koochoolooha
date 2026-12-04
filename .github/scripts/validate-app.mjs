@@ -128,7 +128,7 @@ for (let age = 0; age < 5; age++) {
   if (!markup.includes(['۱ تا ۲ سال','۲ تا ۳ سال','۳ تا ۴ سال','۴ تا ۵ سال','۵ تا ۶ سال'][age])) throw new Error('Persian alphabet module does not adapt to age band ' + age);
   if ((markup.match(/class="alphabet-example"/g) || []).length !== [1,2,3,3,3][age]) throw new Error('Persian alphabet example count does not adapt to age band ' + age);
 }
-vm.runInContext("window.alphabetLang='en'; window.alphabetIndex=0; window.drawAlphabet()", sandbox, { timeout: 3000 });
+vm.runInContext("age=0; window.alphabetLang='en'; window.alphabetIndex=0; window.drawAlphabet()", sandbox, { timeout: 3000 });
 alphabetMarkup = element('panel').innerHTML;
 if ((alphabetMarkup.match(/class="card alphabet-card"/g) || []).length !== 1) throw new Error('English alphabet must show exactly one letter at a time.');
 if (!alphabetMarkup.includes('Apple') || !alphabetMarkup.includes('شنیدن مثال') || !alphabetMarkup.includes('حرف بعدی')) throw new Error('English alphabet examples, pronunciation, or next-letter navigation are missing.');
