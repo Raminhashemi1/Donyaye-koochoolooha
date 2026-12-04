@@ -261,3 +261,12 @@ For every matrix entry, run install, cold start, relaunch, navigation across all
 
 - Follow-up audit: the live `showExpanded` path also intercepted the songs tab, so filtering only the older renderer was insufficient. The active renderer now slices the authored `songsByAge` banks directly; previous/next navigation wraps within the selected age pool. Other expanded activity banks are partitioned into non-overlapping age pools, while math keeps its dedicated progressive number sequence. This is a deterministic separation pass; final developmental appropriateness still needs educator review.
 - Added the user-supplied short ball-rhyme excerpt to the 2–3-year song bank. The source excerpt is user-provided; the English lines are an original translation/adaptation.
+
+
+## Follow-up hardening — 2026-12-04
+- Android WebView file selection now requests local-only document access, retains persistable read permission when the provider grants it, accepts both data.getData() and the first ClipData URI, and logs whether a URI was returned. This improves compatibility with Android document/photo providers; it still requires a real-device gallery test.
+- Family photo import no longer rejects a file solely because Android reports a generic application/octet-stream MIME type or omits the MIME type. Recognized image extensions remain accepted, and decoding is still required before local storage.
+- Native speech now reports actual utterance start, completion, engine initialization failure, language failure, and synthesis failure back to the WebView. The UI no longer claims that audio is already playing merely because an asynchronous request was accepted.
+- CI regression checks now cover persistable image URI permissions, MIME metadata fallback, native utterance progress callbacks, distinct age-band story pools, and story rendering length.
+- Commits: ce1f53c (native picker/speech callbacks), 4d82e2d (photo MIME fallback and speech UI), dd5e8ae (regression checks), b0a8ef5 (generic binary MIME handling).
+- Current workflow status must be checked before treating the APK as build-verified. No physical-device photo or airplane-mode audio test has been performed by this repository update.
