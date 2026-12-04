@@ -71,7 +71,7 @@ public class MainActivity extends Activity {
             ttsFailed = !ttsReady;
             android.util.Log.i("LittleWorldTTS", "AvaCore Persian init status=" + status);
             flushPendingSpeech();
-        }, "com.github.opscalehub.avacore");
+        }, getPackageName());
 
         // English uses the device's default engine (Google or Samsung); AvaCore is Persian-only.
         englishToSpeech = new TextToSpeech(this, status -> {
@@ -197,6 +197,26 @@ public class MainActivity extends Activity {
             }
             speakNative(text, language);
             return true;
+        }
+
+        @JavascriptInterface
+        public void setPersianVoice(String voiceName) {
+            runOnUiThread(() -> {
+                try {
+                    com.donyayekoochoolooha.tts.TinyAvaApp app =
+                            (com.donyayekoochoolooha.tts.TinyAvaApp) getApplication();
+                    com.donyayekoochoolooha.tts.data.AvaPersianVoice selected =
+                            "MANA".equalsIgnoreCase(voiceName)
+                                    ? com.donyayekoochoolooha.tts.data.AvaPersianVoice.MANA
+                                    : com.donyayekoochoolooha.tts.data.AvaPersianVoice.PARISA;
+                    app.settingsStore.update(current -> current.copy(selected, current.speed,
+                            current.pitchSemitones, current.pitchRange, current.convertNumbers,
+                            current.enableEnglishVoice, current.convertEnglishUi,
+                            current.enablePhraseCache, current.themeMode, current.customDictionary));
+                } catch (Exception error) {
+                    android.util.Log.e("LittleWorldTTS", "Cannot save Persian voice preference", error);
+                }
+            });
         }
 
         @JavascriptInterface
