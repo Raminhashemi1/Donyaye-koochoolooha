@@ -188,3 +188,11 @@ Do not distribute the current CI artifact as a final release until these remaini
 ### Current verification boundary
 - These are source-level corrections and automated release gates. They do not replace human review of meter/rhyme or physical Android listening tests.
 - The latest candidate remains a debug APK until the updated CI build passes and the physical-device airplane-mode checks are completed.
+
+
+### Age-aware offline speech update — 2026-12-04
+- The active child age band is now passed from the WebView speech bridge into the native TinyAva application state.
+- The five age bands use distinct sentence pauses (420, 340, 270, 210, and 160 ms) and small pitch-range adjustments, alongside the existing age-specific speech-rate scaling.
+- The speech engine inserts silence between synthesized sentences and applies the age-adjusted pitch range without changing the saved parent voice preferences.
+- CI now checks that age-band routing, pause insertion, and pitch-range adjustment remain wired into the native service.
+- This is a source/build-level implementation. Listening tests on real Android hardware are still needed to judge whether each age profile sounds natural and appropriately paced.
