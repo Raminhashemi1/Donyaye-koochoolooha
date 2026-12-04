@@ -58,6 +58,16 @@ const sandbox = {
 sandbox.window = sandbox;
 vm.createContext(sandbox);
 vm.runInContext(inlineScripts.join('\n'), sandbox, { timeout: 5000 });
+const inventory = vm.runInContext(`Object.fromEntries(Object.entries(expanded).map(([key, items]) => [key, items.length]))`, sandbox);
+const requiredLearningModules = ['science','math','language','movement','social','safety','art'];
+const shortModules = requiredLearningModules.filter(key => (inventory[key] || 0) < 40);
+if (shortModules.length) {
+  const report = shortModules.map(key => key + ': ' + (inventory[key] || 0) + '/40').join(', ');
+  throw new Error('Learning content release gate: every module needs at least 40 distinct items. Current counts: ' + report);
+}
+const contentArrays = vm.runInContext(`({ stories: stories.length, songs: songsByAge.reduce((sum, group) => sum + group.length, 0) })`, sandbox);
+if (contentArrays.stories < 40) throw new Error('Story release gate: at least 40 distinct stories required; found ' + contentArrays.stories + '.');
+if (contentArrays.songs < 40) throw new Error('Song/poem release gate: at least 40 reviewed entries required; found ' + contentArrays.songs + '.');
 for (let age = 0; age < 5; age++) {
   vm.runInContext('age = ' + age + '; $("age").selectedOptions = [{text: ageNames[' + age + ']}];', sandbox);
   for (const tab of expectedTabs) {
