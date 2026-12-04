@@ -200,6 +200,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void setSpeechRate(float rate) {
+            float safeRate = Math.max(0.65f, Math.min(1.15f, rate));
+            runOnUiThread(() -> {
+                if (textToSpeech != null && ttsReady) textToSpeech.setSpeechRate(safeRate);
+                if (englishToSpeech != null && englishTtsReady) englishToSpeech.setSpeechRate(safeRate);
+            });
+        }
+
+        @JavascriptInterface
         public void setPersianVoice(String voiceName) {
             runOnUiThread(() -> {
                 try {
