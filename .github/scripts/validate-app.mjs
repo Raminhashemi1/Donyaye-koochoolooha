@@ -105,9 +105,7 @@ for (let age = 0; age < 5; age++) {
   vm.runInContext('age = ' + age + '; $("age").selectedOptions = [{text: ageNames[' + age + ']}]; show("independence");', sandbox, { timeout: 2000 });
   const panel = element('panel').innerHTML;
   if (!panel.includes('سطح استقلال متناسب با سن:') || !panel.includes('از 40 مورد')) {
-    if (!panel.includes('از 40 مورد') && !panel.includes('از 40')) {
-      throw new Error('Independent life-skills module did not render correctly for age band ' + age);
-    }
+    throw new Error('Independent life-skills module did not render correctly for age band ' + age);
   }
 }
 const contentArrays = vm.runInContext(`({ stories: expanded.stories.length, uniqueStories: new Set(expanded.stories.map(item => JSON.stringify(item))).size, songs: songsByAge.reduce((sum, group) => sum + group.length, 0), uniqueSongs: new Set(songsByAge.flat().map(item => String(item.title || '').trim().toLocaleLowerCase())).size })`, sandbox);
