@@ -153,6 +153,7 @@ vm.runInContext(`(() => {
   if (!active) throw new Error('No active profile before restart.');
   active.photo = 'data:image/jpeg;base64,TEST_CHILD_PHOTO';
   motherPhotoData = 'data:image/jpeg;base64,TEST_MOTHER_PHOTO';
+  localStorage.setItem(MOTHER_STORE, motherPhotoData);
   familyWrite();
   familyProfiles = [];
   activeChildId = '';
