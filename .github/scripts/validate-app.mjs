@@ -43,7 +43,7 @@ if (!activity.includes('FLAG_GRANT_PERSISTABLE_URI_PERMISSION') || !activity.inc
 if (!activity.includes('UtteranceProgressListener') || !activity.includes('reportSpeechState("started")') || !activity.includes('reportSpeechState("synthesis_error")')) throw new Error('Native speech must report actual playback start and synthesis failures.');
 if (!html.includes('extensionLooksImage') || !html.includes('declaredImage')) throw new Error('Family photo import must tolerate Android providers that omit image MIME metadata.');
 
-for (const marker of ['function renderFamilyPhotoEffect(source,style)', 'ctx.getImageData(0,0,w,h)', 'const original=new Uint8ClampedArray(src)', 'Fine luminance edges', 'familyPhotoSource(id)', 'خودِ عکس و چهره پردازش می‌شود']) {
+for (const marker of ['function renderFamilyPhotoEffect(source,style)', 'ctx.getImageData(0,0,w,h)', 'original=new Uint8ClampedArray(src)', 'Fine luminance edges', 'familyPhotoSource(id)', 'خودِ عکس و چهره پردازش می‌شود']) {
   if (!html.includes(marker)) throw new Error('Whole-photo offline illustration effect missing: ' + marker);
 }
 if (!/applyFamilyPhotoStyle\(style\)/.test(html)) throw new Error('Family photo style selection is not connected to the renderer.');
