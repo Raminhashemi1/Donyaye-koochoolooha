@@ -127,7 +127,7 @@ nav button:focus-visible{outline:3px solid #78b8d5;outline-offset:2px}
  <button style="background:#eee7ff" onclick="setTheme('lavender')">🪻 یاسی</button>
  <button style="background:#fff3c9" onclick="setTheme('sunshine')">☀️ آفتابی</button></div></div>
  <div class="setting-row"><label for="moduleSound">🎵 صدای ورود به ماژول</label><select id="moduleSound"><option value="bell">🔔 زنگوله ملایم</option><option value="pop">🫧 حباب شاد</option><option value="xylophone">🎶 زایلوفون</option><option value="off">🔇 بی‌صدا</option></select></div>
- <div class="setting-row"><label for="persianVoice">🎙 صدای گوینده فارسی</label><select id="persianVoice"><option value="MANA">مانا؛ زنانه و طبیعی</option><option value="PARISA">پریسا؛ گرم و آرام</option></select><button type="button" onclick="previewVoice('fa')">شنیدن نمونه فارسی</button><button type="button" onclick="previewVoice('en')">شنیدن نمونه انگلیسی</button><small>نمونه‌ها با موتور داخلی و بدون اینترنت پخش می‌شوند.</small></div>
+ <div class="setting-row"><label for="persianVoice">🎙 صدای گوینده فارسی</label><select id="persianVoice"><option value="MANA">مانا؛ زنانه و طبیعی</option><option value="PARISA">پریسا؛ گرم و آرام</option></select><button type="button" onclick="previewVoice('fa')">شنیدن نمونه فارسی</button><button type="button" onclick="previewVoice('en')">شنیدن نمونه انگلیسی</button><button type="button" onclick="retryOfflineSpeech()">🔄 تلاش دوباره برای فعال‌سازی صدا</button><small>نمونه‌ها با موتور داخلی و بدون اینترنت پخش می‌شوند. اگر راه‌اندازی موتور ناموفق باشد، می‌توانید دوباره تلاش کنید.</small></div>
  <div class="setting-row"><label for="speechRate">🗣 سرعت گفتار</label><select id="speechRate"><option value="slow">آرام</option><option value="normal">معمولی</option><option value="fast">کمی تندتر</option></select></div>
  <div class="setting-row"><label for="largeText">🔎 اندازه نوشته</label><select id="largeText"><option value="normal">معمولی</option><option value="large">درشت</option><option value="xlarge">خیلی درشت</option></select></div>
  <div class="setting-row"><label for="reduceMotion">✨ حرکت‌های صفحه</label><select id="reduceMotion"><option value="on">حرکت‌های شاد</option><option value="off">حرکت کمتر</option></select></div>
@@ -170,6 +170,14 @@ function moveProfileToSettings(){
  const heading=document.createElement('div');heading.className='setting-row';heading.innerHTML='<b>👨‍👩‍👧 اطلاعات کودک و خانواده</b><small>نام، زبان، گروه سنی و عکس‌ها فقط روی همین دستگاه نگهداری می‌شوند.</small>';drawer.appendChild(heading);
  ['hello','ageNote','setup','familyHome','voiceStatus'].forEach(id=>{const node=$(id);if(node)drawer.appendChild(node);});
  drawer.dataset.profileMoved='true';
+}
+function retryOfflineSpeech(){
+ if(!window.AndroidBridge||typeof window.AndroidBridge.retrySpeechEngine!=='function'){
+  const message='این قابلیت فقط در نسخه اندروید دارای موتور صوتی داخلی در دسترس است.';
+  if($('status'))$('status').textContent=message;if($('voiceStatus'))$('voiceStatus').textContent=message;return;
+ }
+ try{window.AndroidBridge.retrySpeechEngine();const message='درخواست راه‌اندازی دوباره موتور صوتی ثبت شد؛ پس از آماده‌شدن، نمونه فارسی یا انگلیسی را پخش کنید.';if($('status'))$('status').textContent=message;if($('voiceStatus'))$('voiceStatus').textContent=message;}
+ catch(error){const message='تلاش دوباره برای راه‌اندازی موتور صوتی ناموفق بود.';if($('status'))$('status').textContent=message;if($('voiceStatus'))$('voiceStatus').textContent=message;}
 }
 function toggleSettings(){const d=$('settingsDrawer');if(d)d.classList.toggle('open')}
 function setTheme(theme){if(document.body&&document.body.dataset)document.body.dataset.theme=theme;try{localStorage.setItem('littleWorldTheme',theme)}catch(e){}}
