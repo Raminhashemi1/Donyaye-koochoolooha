@@ -198,7 +198,7 @@ public class MainActivity extends Activity {
         public boolean speakText(String text, String languageTag) {
             if (text == null || text.trim().isEmpty()) return false;
             String language = languageTag == null ? "fa-IR" : languageTag;
-            if (ttsFailed) return false;
+            if (ttsFailed) retrySpeechEngine();
             synchronized (AppBridge.class) {
                 pendingSpeech = text;
                 pendingLanguage = language;
@@ -245,6 +245,22 @@ public class MainActivity extends Activity {
                 } catch (Exception error) {
                     android.util.Log.e("LittleWorldTTS", "Cannot save Persian voice preference", error);
                 }
+            });
+        }
+
+        @JavascriptInterface
+        public void retrySpeechEngine() {
+            runOnUiThread(() -> {
+                if (ttsInitializing || isFinishing() || isDestroyed()) return;
+                if (textToSpeech != null) {
+                    try { textToSpeech.stop(); textToSpeech.shutdown(); } catch (Exception ignored) {}
+                    textToSpeech = null;
+                }
+                ttsReady = false;
+                ttsFailed = false;
+                ttsInitializing = false;
+                reportSpeechState("initializing");
+                ensureTtsInitialized();
             });
         }
 
@@ -324,6 +340,7 @@ public class MainActivity extends Activity {
                 ttsInitializing = false;
                 ttsFailed = true;
                 android.util.Log.e("LittleWorldTTS", "Could not initialize bundled TinyAva TTS", error);
+                reportSpeechState("engine_error");
             }
         });
     }
@@ -378,9 +395,19 @@ public class MainActivity extends Activity {
                             ? "fa-IR-mana-local" : "fa-IR-parisa-local";
                 }
                 Voice selectedVoice = null;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP && engine.getVoices() != null) {
-                    for (Voice candidate : engine.getVoices()) {
-                        if (voiceName.equals(candidate.getName())) { selectedVoice = candidate; break; }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                    if (engine.getVoices() != null) {
+                        for (Voice candidate : engine.getVoices()) {
+                            if (voiceName.equals(candidate.getName())) { selectedVoice = candidate; break; }
+                        }
+                    }
+                    // If the framework's voice-list snapshot is stale, request only the
+                    // exact bundled female voice name. TinyAvaTtsService validates it;
+                    // never fall back to an arbitrary device/default (possibly male) voice.
+                    if (selectedVoice == null) {
+                        Locale selectedLocale = voiceName.startsWith("en-") ? Locale.US : Locale.forLanguageTag("fa-IR");
+                        selectedVoice = new Voice(voiceName, selectedLocale, Voice.QUALITY_VERY_HIGH,
+                                Voice.LATENCY_VERY_LOW, false, java.util.Collections.emptySet());
                     }
                 }
                 if (selectedVoice == null || engine.setVoice(selectedVoice) == TextToSpeech.ERROR) {
