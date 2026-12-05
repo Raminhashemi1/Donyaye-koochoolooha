@@ -405,7 +405,7 @@ for (const tab of expectedTabs) {
 }
 if (!html.includes('درخواست گفتار ثبت شد') || !html.includes('پخش واقعی صدا آغاز شد')) throw new Error('Speech UI must distinguish queued speech from actual playback.');
 const nativeActivity = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/MainActivity.java'), 'utf8');
-for (const voice of ['fa-IR-mana-local','fa-IR-parisa-local','en-US-maya-local','engine.setVoice(selectedVoice)']) if (!nativeActivity.includes(voice)) throw new Error('Native speech must explicitly select bundled female voice: ' + voice);
+for (const voice of ['fa-IR-mana-local','fa-IR-parisa-local','en-US-maya-local','engine.setVoice(selectedVoice)','retrySpeechEngine()','new Voice(voiceName']) if (!nativeActivity.includes(voice)) throw new Error('Native speech must explicitly select bundled female voice: ' + voice);
 
 if (!html.includes('Home dashboard: all learning modules are visible together') ||
     !html.includes('function moveProfileToSettings()') ||
