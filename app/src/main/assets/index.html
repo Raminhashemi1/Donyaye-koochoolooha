@@ -87,13 +87,39 @@ body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:
 .life-cycle-note{background:#f4faf6;border-right:4px solid #75b88b;border-radius:12px;padding:10px 12px;text-align:right;line-height:1.9;margin:12px 0}
 @media(max-width:390px){.life-cycle-node{width:66px;min-height:66px;border-radius:13px}.life-cycle-node .node-emoji{font-size:23px}.life-cycle-node .node-name{font-size:10px}.life-cycle-center{width:45%;min-height:132px;padding:6px 4px}.life-cycle-center .pron{display:none}.life-cycle-controls button{min-width:100px;padding:9px 10px}}
 @media(prefers-reduced-motion:reduce){.life-cycle-orbit,.life-cycle-node{transition:none!important}}
- .family-consent{display:flex;align-items:flex-start;gap:8px;font-size:.9rem;line-height:1.7}.family-consent input{width:auto;min-width:20px;margin-top:5px}</style><link rel="manifest" href="./manifest.webmanifest">
+ .family-consent{display:flex;align-items:flex-start;gap:8px;font-size:.9rem;line-height:1.7}.family-consent input{width:auto;min-width:20px;margin-top:5px}
+/* Home dashboard: all learning modules are visible together; family/profile data lives in Settings. */
+main{max-width:1120px;padding:8px 14px 18px}
+header{padding:7px 8px 10px}
+header h1{font-size:clamp(1.45rem,3vw,2rem)}
+#deviceTools{display:none!important}
+#panel:not(.module-modal){display:none}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px auto 18px;max-width:1080px}
+nav button{min-height:72px;margin:0;padding:10px 8px;border:1px solid #e6d9bb;border-radius:18px;background:linear-gradient(145deg,#fffdf7,#fff0cf);box-shadow:0 3px 10px rgba(49,86,107,.08);font-size:.94rem;font-weight:700;line-height:1.45;display:flex;align-items:center;justify-content:center;text-align:center;transition:transform .16s ease,box-shadow .16s ease}
+nav button:active{transform:scale(.97)}
+nav button:focus-visible{outline:3px solid #78b8d5;outline-offset:2px}
+#panel.module-modal{inset:max(8px,env(safe-area-inset-top)) 2vw auto;width:min(1040px,96vw);max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px);padding:12px 16px;overflow:auto}
+#panel.module-modal .module-modal-head{top:-12px}
+#panel.module-modal .module-audio-controls{position:sticky;top:43px;z-index:4;background:rgba(255,255,255,.96);padding:5px 0;border-bottom:1px solid #e9f0f3}
+#settingsDrawer{width:min(92vw,440px);padding:14px;overscroll-behavior:contain}
+#settingsDrawer #setup,#settingsDrawer #familyHome{display:block;margin:10px 0;padding:12px}
+#settingsDrawer #setup{display:grid;grid-template-columns:1fr;gap:9px}
+#settingsDrawer #setup .field.full,#settingsDrawer #setup button{grid-column:auto}
+#settingsDrawer #familyHome .family-pair{max-width:280px;margin:8px auto}
+#settingsDrawer #familyHome .family-note{font-size:.82rem}
+#settingsDrawer #hello,#settingsDrawer #ageNote{text-align:center;margin:6px 0}
+#settingsDrawer #voiceStatus{display:block;margin:10px 0;padding:10px;background:#f3f9fc;border-radius:12px}
+@media(max-width:760px){main{padding:6px 9px 14px}nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}nav button{min-height:66px;padding:8px 5px;font-size:.86rem;border-radius:15px}}
+@media(max-width:360px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:761px){#panel.module-modal .module-modal-head{font-size:1.02rem}}
+
+</style><link rel="manifest" href="./manifest.webmanifest">
 <meta name="theme-color" content="#4587a8">
 <link rel="apple-touch-icon" href="./icon-192.png">
 </head>
 <body>
 <aside id="settingsDrawer" aria-label="تنظیمات دنیای کوچولوها">
- <div class="module-modal-head"><b>⚙ تنظیمات دنیای کوچولوها</b><button type="button" onclick="toggleSettings()">بستن ×</button></div>
+ <div class="module-modal-head"><b>⚙ تنظیمات و پروفایل خانواده</b><button type="button" onclick="toggleSettings()">بستن ×</button></div>
  <div class="setting-row"><label>🎨 تم رنگی برنامه</label><div class="theme-swatches">
  <button style="background:#e7f7ff" onclick="setTheme('rainbow')">🌈 رنگین‌کمانی</button>
  <button style="background:#ffe9df" onclick="setTheme('peach')">🍑 هلویی</button>
@@ -108,7 +134,7 @@ body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:
  <div class="setting-row"><button type="button" class="primary" onclick="saveAppSettings()">ذخیره تنظیمات</button></div>
  <p class="muted">تنظیمات فقط روی همین دستگاه ذخیره می‌شوند.</p>
 </aside><main>
-<header><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap"><div><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.3.1</p></div><button class="settings-tab noPrint" type="button" onclick="toggleSettings()" aria-label="تنظیمات برنامه">⚙ تنظیمات</button></div></header>
+<header><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap"><div><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.3.1</p></div><button class="settings-tab noPrint" type="button" onclick="toggleSettings()" aria-label="تنظیمات و پروفایل">⚙ تنظیمات و پروفایل</button></div></header>
 <section class="noPrint" id="deviceTools" style="text-align:center">
  <div><b>آماده‌سازی روی گوشی</b></div>
  <button id="installApp" class="primary" type="button" hidden>📲 نصب دنیای کوچولوها</button>
@@ -139,6 +165,12 @@ body[data-theme="sunshine"]{--ink:#66521f;--blue:#fff0b8;--cream:#fffbe8;--line:
 <script>
 const $=id=>document.getElementById(id);
 function previewVoice(language){if(!window.AndroidBridge?.speakText){$('status').textContent='پخش صدا فقط در نسخه اندروید در دسترس است.';return;}const selected=$('persianVoice')?.value||'MANA';if(window.AndroidBridge.setPersianVoice)window.AndroidBridge.setPersianVoice(selected);if(window.AndroidBridge.setSpeechAgeBand)window.AndroidBridge.setSpeechAgeBand(age);if(window.AndroidBridge.setSpeechRate)window.AndroidBridge.setSpeechRate(.9);window.AndroidBridge.speakText(language==='en'?'Hello, little friend! Let us learn and play together.':'سلام دوست کوچولو! بیا با هم یاد بگیریم و بازی کنیم.',language==='en'?'en-US':'fa-IR');}
+function moveProfileToSettings(){
+ const drawer=$('settingsDrawer');if(!drawer||drawer.dataset.profileMoved==='true')return;
+ const heading=document.createElement('div');heading.className='setting-row';heading.innerHTML='<b>👨‍👩‍👧 اطلاعات کودک و خانواده</b><small>نام، زبان، گروه سنی و عکس‌ها فقط روی همین دستگاه نگهداری می‌شوند.</small>';drawer.appendChild(heading);
+ ['hello','ageNote','setup','familyHome','voiceStatus'].forEach(id=>{const node=$(id);if(node)drawer.appendChild(node);});
+ drawer.dataset.profileMoved='true';
+}
 function toggleSettings(){const d=$('settingsDrawer');if(d)d.classList.toggle('open')}
 function setTheme(theme){if(document.body&&document.body.dataset)document.body.dataset.theme=theme;try{localStorage.setItem('littleWorldTheme',theme)}catch(e){}}
 function saveAppSettings(){const s={sound:$('moduleSound')?.value||'bell',voice:$('persianVoice')?.value||'MANA',rate:$('speechRate')?.value||'normal',text:$('largeText')?.value||'normal',motion:$('reduceMotion')?.value||'on'};try{localStorage.setItem('littleWorldSettings',JSON.stringify(s));localStorage.setItem('littleWorldModuleSound',s.sound)}catch(e){};applyAppSettings(s);if(window.AndroidBridge?.setPersianVoice)window.AndroidBridge.setPersianVoice(s.voice);$('status').textContent='تنظیمات ذخیره شد 🌈';}
@@ -270,7 +302,7 @@ function speak(text,lang,retry=true){
  if(!voice){$('status').textContent='صدای این زبان در مرورگر پیدا نشد.';return;}
  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(phrase);u.voice=voice;u.lang=voice.lang;let baseRate=age===0?.72:age===1?.82:age===2?.9:age===3?.95:1,speechPrefs={};try{speechPrefs=JSON.parse(localStorage.getItem('littleWorldSettings')||'{}')}catch(e){};u.rate=Math.max(.65,Math.min(1.15,baseRate*(speechPrefs.rate==='slow'?.88:speechPrefs.rate==='fast'?1.08:1)));u.pitch=1.02;u.onstart=()=>$('status').textContent='🔊 صدا در حال پخش است.';u.onerror=()=>$('status').textContent='پخش صدای مرورگر با خطا روبه‌رو شد.';speechSynthesis.speak(u);
 }
-function audioButtons(fa,en){return `<div class="actions noPrint"><button onclick="speak(${JSON.stringify(fa)},'fa-IR')">🔊 شنیدن فارسی</button><button onclick="speak(${JSON.stringify(en)},'en-US')">🔊 English audio</button></div>`}
+function audioButtons(fa,en){return `<div class="actions noPrint module-audio-controls" data-module-audio="true"><button type="button" onclick="speak(${JSON.stringify(fa)},'fa-IR')">🔊 شنیدن فارسی</button><button type="button" onclick="speak(${JSON.stringify(en)},'en-US')">🔊 English audio</button></div>`}
 function show(tab){$('status').textContent='';let p=$('panel');
 if(tab==='mission'){
 const tasks=[
@@ -702,7 +734,8 @@ function playModuleSound(){
  }catch(e){}
 }
 const soundSelect=$('moduleSound');if(soundSelect){soundSelect.value=moduleSoundChoice;soundSelect.addEventListener('change',()=>{moduleSoundChoice=soundSelect.value;try{localStorage.setItem('littleWorldModuleSound',moduleSoundChoice)}catch(e){};if(moduleSoundChoice!=='off')playModuleSound();});}
-function closeModuleView(){document.body.classList.remove('module-modal-open');$('panel').classList.remove('module-modal');$('panel').innerHTML='';currentModule='learn';}
+function closeModuleView(){document.body.classList.remove('module-modal-open');$('panel').classList.remove('module-modal');$('panel').innerHTML='';currentModule='';$('status').textContent='';}
+function returnHome(){closeModuleView();$('panel').innerHTML='';currentModule='';}
 window.closeModuleView=closeModuleView;
 let initialPageLoad=true;
 function finishModuleView(tab){
@@ -714,7 +747,7 @@ function finishModuleView(tab){
  const englishLabels={mission:'Daily mission',feelings:'Feelings',learn:'Learning',stories:'Stories',story:'Stories',opposites:'Opposites',grow:'Life cycles',hygiene:'Hygiene',songs:'Songs',print:'Worksheets',teacher:'Teacher guide',science:'Science',math:'Math',language:'Language',movement:'Movement',social:'Social skills',safety:'Safety',art:'Art and creativity',independence:'Independence',growth:'Growth record',games:'Games',sources:'Learning resources',privacy:'Privacy',alphabet:'Alphabet and sounds',hygienePrint:'Hygiene worksheet'};
  const label=labels[tab]||'ماژول آموزشی';
  // Remove only the injected module-level audio bars; item-specific pronunciation controls remain intact.
- const raw=String(p.innerHTML||'').replace(/<div\b(?=[^>]*class=["'][^"']*\bactions\b[^"']*\bnoPrint\b[^"']*["'])[^>]*>[\s\S]*?<\/div>/gi,'');
+ const raw=String(p.innerHTML||'').replace(/<div\b(?=[^>]*class=["'][^"']*\bmodule-audio-controls\b[^"']*["'])[^>]*>[\s\S]*?<\/div>/gi,'');
  const clean=x=>String(x||'').replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ').replace(/<button\b[^>]*>[\s\S]*?<\/button>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/gi,' ').replace(/&amp;/gi,' and ').replace(/&quot;/gi,'"').replace(/&#39;/g,"'").replace(/&lt;/gi,' less than ').replace(/&gt;/gi,' greater than ').replace(/&#(\d+);/g,(_,n)=>String.fromCodePoint(Number(n))).replace(/\s+/g,' ').trim();
  const enParts=[...raw.matchAll(/<([a-z][\w-]*)\b[^>]*class=["'][^"']*\ben\b[^"']*["'][^>]*>([\s\S]*?)<\/\1>/gi)].map(m=>clean(m[2])).filter(Boolean);
  const faRaw=raw.replace(/<([a-z][\w-]*)\b[^>]*class=["'][^"']*\ben\b[^"']*["'][^>]*>[\s\S]*?<\/\1>/gi,' ').replace(/<button\b[^>]*>[\s\S]*?<\/button>/gi,' ').replace(/<script[\s\S]*?<\/script>/gi,' ').replace(/<style[\s\S]*?<\/style>/gi,' ');
@@ -991,15 +1024,15 @@ function renderFamilyHome(){const p=activeProfile(),mi=$('motherPortrait'),mp=$(
  const style=localStorage.getItem('littleWorldPhotoStyle_v1')||'natural';if($('familyPhotoStyle'))$('familyPhotoStyle').value=style;applyFamilyPhotoStyle(style);}
 function applyFamilyPhotoStyle(style){const filters={natural:'none',cartoon:'saturate(2.15) contrast(1.38) brightness(1.08)',watercolor:'saturate(.68) contrast(.86) brightness(1.18) sepia(.22)',dream:'saturate(1.9) sepia(.22) hue-rotate(-15deg) brightness(1.16) contrast(1.16)'};const names={natural:'طبیعی',cartoon:'رنگی و کارتونی‌نما',watercolor:'آبرنگ ملایم',dream:'فانتزی و درخشان'};const selected=Object.prototype.hasOwnProperty.call(filters,style)?style:'natural';['motherPortrait','childPortrait'].forEach(id=>{const el=$(id);if(!el)return;el.className='family-filter-'+selected;el.style.filter=filters[selected];el.style.transition='filter .35s ease';});const picker=$('familyPhotoStyle');if(picker&&picker.value!==selected)picker.value=selected;const label=$('photoEffectStatus');if(label)label.textContent='جلوه فعال: '+names[selected]+'؛ روی عکس‌های قابل مشاهده اعمال شد.';}
 window.setFamilyPhotoStyle=function(style){if(!['natural','cartoon','watercolor','dream'].includes(style))style='natural';try{localStorage.setItem('littleWorldPhotoStyle_v1',style)}catch(e){}applyFamilyPhotoStyle(style);};
-window.switchChildProfile=function(id){const p=familyProfiles.find(x=>x.id===id);if(!p)return;activeChildId=id;child=cleanName(p.child,'دوست کوچولو');childEn=cleanName(p.childEn,'little friend');age=Math.max(0,Math.min(4,Number(p.age)||0));$('nm').value=child;$('eng').value=childEn;$('age').value=String(age);$('hello').textContent='سلام '+child+' جان! خوش آمدی 🌈';$('ageNote').textContent='گروه سنی: '+ageNames[age]+' — '+ageNotes[age];familyWrite();renderFamilyHome();show('learn');};
+window.switchChildProfile=function(id){const p=familyProfiles.find(x=>x.id===id);if(!p)return;activeChildId=id;child=cleanName(p.child,'دوست کوچولو');childEn=cleanName(p.childEn,'little friend');age=Math.max(0,Math.min(4,Number(p.age)||0));$('nm').value=child;$('eng').value=childEn;$('age').value=String(age);$('hello').textContent='سلام '+child+' جان! خوش آمدی 🌈';$('ageNote').textContent='گروه سنی: '+ageNames[age]+' — '+ageNotes[age];familyWrite();renderFamilyHome();returnHome();};
 window.prepareNewChild=function(){$('nm').value='';$('eng').value='';$('age').value='0';activeChildId='';$('hello').textContent='افزودن فرزند جدید 🌈';$('ageNote').textContent='نام و گروه سنی را وارد کنید؛ سپس «ذخیره مشخصات فرزند» را بزنید.';renderFamilyHome();};
 window.removeFamilyPhoto=function(who){if(!confirm(who==='mother'?'عکس مادر از این دستگاه حذف شود؟':'عکس فرزند انتخاب‌شده از این دستگاه حذف شود؟'))return;if(who==='mother'){motherPhotoData='';try{localStorage.removeItem(MOTHER_STORE)}catch(e){alert('حذف عکس مادر ممکن نشد.');return;}}else{const p=activeProfile();if(!p)return;p.photo='';if(!familyWrite())return;}renderFamilyHome();};
 window.saveFamilyPhoto=function(event,who){if(!$('familyPhotoConsent')?.checked){alert('برای ذخیره عکس، ابتدا رضایت ذخیره محلی را تأیید کنید.');event.target.value='';return;}const file=event.target.files?.[0];if(!file)return;const fileName=String(file.name||'').toLowerCase();const mime=String(file.type||'').toLowerCase();const extensionLooksImage=/\.(jpe?g|png|webp|gif|bmp|heic|heif|avif)$/i.test(fileName);const declaredImage=mime.startsWith('image/');const explicitNonImage=!!mime&&!declaredImage&&!['application/octet-stream','binary/octet-stream'].includes(mime);if(explicitNonImage&&!extensionLooksImage){alert('لطفاً یک فایل تصویری انتخاب کنید.');event.target.value='';return;}if(file.size>15*1024*1024){alert('حجم عکس باید کمتر از ۱۵ مگابایت باشد.');event.target.value='';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{try{const max=640,scale=Math.min(1,max/Math.max(img.width,img.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);const data=canvas.toDataURL('image/jpeg',.78);if(who==='mother'){motherPhotoData=data;localStorage.setItem(MOTHER_STORE,data);}else{const p=activeProfile();if(!p){alert('ابتدا پروفایل فرزند را ذخیره کنید.');return;}p.photo=data;if(!familyWrite())return;}renderFamilyHome();}catch(e){alert('پردازش یا ذخیره عکس انجام نشد.');}finally{event.target.value='';}};img.onerror=()=>{alert('خواندن تصویر ممکن نشد.');event.target.value='';};img.src=String(reader.result||'');};reader.onerror=()=>{alert('خواندن فایل ممکن نشد.');event.target.value='';};reader.readAsDataURL(file);};
-window.removeCurrentChild=function(){const p=activeProfile();if(!p)return;if(!confirm('پروفایل '+p.child+' و عکس آن حذف شود؟ سوابق رشد ذخیره‌شده با شناسه این پروفایل نیز حذف می‌شود.'))return;familyProfiles=familyProfiles.filter(x=>x.id!==p.id);try{localStorage.removeItem('littleWorldGrowth_'+(p.growthKey||p.id))}catch(e){}activeChildId=familyProfiles[0]?.id||'';if(activeProfile())switchChildProfile(activeChildId);else{child='دوست کوچولو';childEn='little friend';age=0;try{localStorage.removeItem('littleWorldProfile')}catch(e){}familyWrite();$('hello').textContent='هنوز پروفایل فرزندی اضافه نشده است.';renderFamilyHome();show('learn');}};
-function saveProfile(){const nm=cleanName($('nm').value,'دوست کوچولو'),en=cleanName($('eng').value,'little friend'),a=Math.max(0,Math.min(4,Number($('age').value)||0));if(!nm||nm==='دوست کوچولو'){alert('نام فرزند را وارد کنید.');return;}let p=activeProfile();if(p){p.child=nm;p.childEn=en;p.age=a;}else{p={id:'child-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),child:nm,childEn:en,age:a,photo:''};familyProfiles.push(p);activeChildId=p.id;}child=nm;childEn=en;age=a;if(!familyWrite())return;$('hello').textContent='سلام '+child+' جان! خوش آمدی 🌈';$('ageNote').textContent='گروه سنی: '+ageNames[age]+' — '+ageNotes[age];cardIndex=0;growIndex=0;songIndex=0;Object.keys(indices).forEach(k=>indices[k]=0);renderFamilyHome();show('learn');}
+window.removeCurrentChild=function(){const p=activeProfile();if(!p)return;if(!confirm('پروفایل '+p.child+' و عکس آن حذف شود؟ سوابق رشد ذخیره‌شده با شناسه این پروفایل نیز حذف می‌شود.'))return;familyProfiles=familyProfiles.filter(x=>x.id!==p.id);try{localStorage.removeItem('littleWorldGrowth_'+(p.growthKey||p.id))}catch(e){}activeChildId=familyProfiles[0]?.id||'';if(activeProfile())switchChildProfile(activeChildId);else{child='دوست کوچولو';childEn='little friend';age=0;try{localStorage.removeItem('littleWorldProfile')}catch(e){}familyWrite();$('hello').textContent='هنوز پروفایل فرزندی اضافه نشده است.';renderFamilyHome();returnHome();}};
+function saveProfile(){const nm=cleanName($('nm').value,'دوست کوچولو'),en=cleanName($('eng').value,'little friend'),a=Math.max(0,Math.min(4,Number($('age').value)||0));if(!nm||nm==='دوست کوچولو'){alert('نام فرزند را وارد کنید.');return;}let p=activeProfile();if(p){p.child=nm;p.childEn=en;p.age=a;}else{p={id:'child-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7),child:nm,childEn:en,age:a,photo:''};familyProfiles.push(p);activeChildId=p.id;}child=nm;childEn=en;age=a;if(!familyWrite())return;$('hello').textContent='سلام '+child+' جان! خوش آمدی 🌈';$('ageNote').textContent='گروه سنی: '+ageNames[age]+' — '+ageNotes[age];cardIndex=0;growIndex=0;songIndex=0;Object.keys(indices).forEach(k=>indices[k]=0);renderFamilyHome();returnHome();}
 
 </script><script>
-familyRead();restoreProfile();loadAppSettings();show('learn');if(activeProfile()){switchChildProfile(activeChildId)}else renderFamilyHome();initialPageLoad=false;
+familyRead();restoreProfile();loadAppSettings();moveProfileToSettings();if(activeProfile()){switchChildProfile(activeChildId)}else renderFamilyHome();initialPageLoad=false;$('panel').innerHTML='';currentModule='';
 let deferredInstallPrompt=null;
 const installButton=document.getElementById('installApp');
 const installHelp=document.getElementById('installHelp');
