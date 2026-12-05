@@ -82,8 +82,8 @@ function element(id) {
     id, value: id === 'age' || id === 'growthDomain' ? '0' : id === 'growthLevel' ? '1' : '',
     selectedOptions: [{ text: '۱ تا ۲ سال' }], innerHTML: '', textContent: '', hidden: false,
     className: '', style: {}, files: [],
-    classList: { add() {}, remove() {}, contains() { return false; } },
-    addEventListener() {}, removeEventListener() {}, appendChild() {}, remove() {}, click() {},
+    classList: { add() {}, remove() {}, contains() { return false; } }, dataset: {}, children: [],
+    addEventListener() {}, removeEventListener() {}, appendChild(child) { this.children.push(child); }, remove() {}, click() {},
     setAttribute() {}, removeAttribute() {}, getAttribute() { return null; }
   });
   return elementMap.get(id);
@@ -399,10 +399,18 @@ if (!html.includes('#panel.module-modal .activity{padding:8px 10px') || !html.in
 for (const tab of expectedTabs) {
   vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
   const markup = element('panel').innerHTML;
-  const audioBarCount = (markup.match(/class="actions noPrint"/g) || []).length;
+  const audioBarCount = (markup.match(/class="actions noPrint module-audio-controls"/g) || []).length;
+  if (!markup.includes('data-module-audio="true"')) throw new Error('Shared bilingual audio bar marker missing in ' + tab);
   if (audioBarCount !== 1) throw new Error('Expected exactly one shared bilingual audio bar in ' + tab + '; found ' + audioBarCount);
 }
 if (!html.includes('درخواست گفتار ثبت شد') || !html.includes('پخش واقعی صدا آغاز شد')) throw new Error('Speech UI must distinguish queued speech from actual playback.');
 const nativeActivity = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/MainActivity.java'), 'utf8');
 for (const voice of ['fa-IR-mana-local','fa-IR-parisa-local','en-US-maya-local','engine.setVoice(selectedVoice)']) if (!nativeActivity.includes(voice)) throw new Error('Native speech must explicitly select bundled female voice: ' + voice);
+
+if (!html.includes('Home dashboard: all learning modules are visible together') ||
+    !html.includes('function moveProfileToSettings()') ||
+    !html.includes('تنظیمات و پروفایل') ||
+    !html.includes('returnHome();')) {
+  throw new Error('Home dashboard/profile separation implementation is missing.');
+}
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
