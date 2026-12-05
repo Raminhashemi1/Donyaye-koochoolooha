@@ -42,6 +42,12 @@ if (!activity.includes('params.getAcceptTypes()') || activity.includes('picker.s
 if (!activity.includes('FLAG_GRANT_PERSISTABLE_URI_PERMISSION') || !activity.includes('takePersistableUriPermission') || !activity.includes('EXTRA_LOCAL_ONLY')) throw new Error('Android image picker must retain read access to selected local image/document URIs.');
 if (!activity.includes('UtteranceProgressListener') || !activity.includes('reportSpeechState("started")') || !activity.includes('reportSpeechState("synthesis_error")')) throw new Error('Native speech must report actual playback start and synthesis failures.');
 if (!html.includes('extensionLooksImage') || !html.includes('declaredImage')) throw new Error('Family photo import must tolerate Android providers that omit image MIME metadata.');
+
+for (const marker of ['function renderFamilyPhotoEffect(source,style)', 'ctx.getImageData(0,0,w,h)', 'const original=new Uint8ClampedArray(src)', 'Fine luminance edges', 'familyPhotoSource(id)', 'خودِ عکس و چهره پردازش می‌شود']) {
+  if (!html.includes(marker)) throw new Error('Whole-photo offline illustration effect missing: ' + marker);
+}
+if (!/applyFamilyPhotoStyle\(style\)/.test(html)) throw new Error('Family photo style selection is not connected to the renderer.');
+
 if (!html.includes("arr=arr.filter((item,index)=>index%5===age)")) throw new Error('Stories must be separated into distinct age-band pools.');
 if (!html.includes('window.alphabetIndex') || !html.includes('حرف بعدی →') || !html.includes("item[2].slice(0,visibleExamples)")) throw new Error('Alphabet lesson must show one letter at a time with age-adjusted examples.');
 if (!speechService.includes('Do not load the three ONNX sessions') || !speechService.includes('Log.e("TinyAvaTtsService", "Offline synthesis failed')) throw new Error('Offline speech must lazy-load models and report synthesis failures.');
