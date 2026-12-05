@@ -278,3 +278,13 @@ For every matrix entry, run install, cold start, relaunch, navigation across all
 - Added CI coverage for first-stage entry, next/previous movement, wraparound, age guidance, and all seven cycle options.
 - Implementation commit: b5f4a6a (cycle data syntax fix after initial layout commit d61ae70); CI coverage commit: 5959e6c.
 - The APK build and artifact verification for the final commit must complete before calling this release-ready; physical-device visual testing remains outstanding.
+
+
+## UI and speech follow-up — 2026-12-05
+
+- Reworked the home navigation into a responsive module dashboard so the learning modules are the primary home-screen content; the long child/profile form and family portrait controls are relocated into the Settings & Family drawer.
+- Widened and tightened module overlays, removed the previous blanket removal of every `.actions.noPrint` block during modal preparation, and marked only the generated shared bilingual audio bar for deduplication. This preserves lesson-specific controls while ensuring one shared Persian/English audio bar is present in every module view.
+- Added a visible retry action for the bundled offline speech engine. The Android bridge now retries after an initialization failure and, if Android's voice-list snapshot is stale, requests only the exact bundled female voice identifier; it does not fall back to an arbitrary device voice.
+- CI regression checks now verify the relocated profile startup flow, one marked bilingual audio bar per module, and the explicit retry/voice-selection code.
+- Commits: `c8a4b814` (dashboard/audio UI), `4e64fc79` and `b1f2a040` (validation updates), `c5097ea4` (native speech retry and exact voice selection), `70b2e8a9` (retry control).
+- Release caveat: CI source validation is passing, but this does not prove that the ONNX engine produces audible output on the affected handset. Still required: install the latest APK, test Persian and English previews in airplane mode, verify the `started`/ `done` callbacks and actual sound, and inspect Android logcat if initialization or synthesis reports an error. Do not mark the voice requirement complete until physical-device verification succeeds.
