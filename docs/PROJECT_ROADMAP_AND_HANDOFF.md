@@ -288,3 +288,14 @@ For every matrix entry, run install, cold start, relaunch, navigation across all
 - CI regression checks now verify the relocated profile startup flow, one marked bilingual audio bar per module, and the explicit retry/voice-selection code.
 - Commits: `c8a4b814` (dashboard/audio UI), `4e64fc79` and `b1f2a040` (validation updates), `c5097ea4` (native speech retry and exact voice selection), `70b2e8a9` (retry control).
 - Release caveat: CI source validation is passing, but this does not prove that the ONNX engine produces audible output on the affected handset. Still required: install the latest APK, test Persian and English previews in airplane mode, verify the `started`/ `done` callbacks and actual sound, and inspect Android logcat if initialization or synthesis reports an error. Do not mark the voice requirement complete until physical-device verification succeeds.
+
+
+## Family photo illustration effects — 2026-12-05
+
+- Replaced CSS-only tint/filter styling with an offline Canvas pixel-processing pipeline for the complete uploaded photo, including the face and foreground, rather than only changing the background.
+- Added posterized color regions and subtle luminance edge lines for the cartoon option, gentle local color blending for watercolor, and a brighter stylized illustration option.
+- Original photo data remains the locally stored source; generated display variants are rendered from that source on demand, so switching styles does not overwrite the original.
+- Processing is on-device and uses no remote service or image model. It is an artistic filter, not identity-aware generative editing; facial geometry is not intentionally changed and exact likeness is not guaranteed.
+- Regression validation now checks that the photo canvas renderer, original pixel source, and whole-photo effect path remain present.
+- Commits: `82874fed` (photo effects implementation), `3fcff860` (regression checks).
+- Build verification: see GitHub Actions run 277 for the APK built from the validated commit.
