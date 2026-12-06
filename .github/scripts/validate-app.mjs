@@ -411,9 +411,15 @@ for (const tab of expectedTabs) {
   vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
   const markup = element('panel').innerHTML;
   const audioBarCount = (markup.match(/class="actions noPrint module-audio-controls"/g) || []).length;
-  if (!markup.includes('data-module-audio="true"')) throw new Error('Shared bilingual audio bar marker missing in ' + tab);
-  if (audioBarCount !== 1) throw new Error('Expected exactly one shared bilingual audio bar in ' + tab + '; found ' + audioBarCount);
+  const silent=['movement','growth','sources','privacy','print','hygienePrint','teacher','art'].includes(tab);
+  if (silent && audioBarCount !== 0) throw new Error('Unneeded audio in '+tab);
+  if (!silent && audioBarCount > 1) throw new Error('Duplicate audio in '+tab);
+  if (['learn','games','songs'].includes(tab) && audioBarCount !== 1) throw new Error('Educational audio missing in '+tab);
 }
+vm.runInContext("show('games'); window.answerMiniGame(activeMiniGame.a); window.answerMiniGame(activeMiniGame.a);",sandbox,{timeout:3000});
+if(vm.runInContext("readLearningActivity().filter(x=>x.correct).length",sandbox)!==1)throw new Error('Game result must persist exactly once per displayed question');
+vm.runInContext("show('growth')",sandbox,{timeout:3000});
+if(!element('panel').innerHTML.includes('1 پاسخ درست از 1'))throw new Error('Game results missing from growth report');
 if (!html.includes('function paginateModuleContent(panel,tab)') || !html.includes('data-page-prev') || !html.includes('data-page-next') || !html.includes('صفحه بعد')) throw new Error('Long modules must use single-screen pagination with previous/next controls.');
 if (!html.includes('songReadingReferences') || !html.includes('contentCredit') || !html.includes('readingRef.detail')) throw new Error('Poetry cards must show clear authorship and age-matched reading references.');
 if (!html.includes('retryOfflineSpeech()') || !html.includes('درخواست راه‌اندازی دوباره موتور صوتی ثبت شد') || !html.includes('پخش واقعی صدا آغاز شد')) throw new Error('Speech UI must distinguish queued speech from actual playback.');
