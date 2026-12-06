@@ -809,8 +809,9 @@ function paginateModuleContent(panel,tab){
  panel.dataset.paginationReady='true';
  const forbidden='.module-audio-controls,.module-modal-head,.module-page-nav,.card,.activity,.toolbar,.quiz-card,.game-card,[data-no-paginate="true"]';
  const queried=panel.querySelectorAll?panel.querySelectorAll('div,section,article,ul,ol,main'):[];
+ const blockedClasses=['module-audio-controls','module-modal-head','module-page-nav','card','activity','toolbar','quiz-card','game-card'];
  const candidates=Array.from(queried||[]).filter(el=>{
-  if(el.closest&&el.closest(forbidden))return false;
+  if(blockedClasses.some(name=>el.classList?.contains(name)))return false;
   const count=Array.from(el.children||[]).filter(child=>!child.classList?.contains('module-page-nav')).length;
   return count>=5;
  });
