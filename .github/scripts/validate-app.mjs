@@ -43,8 +43,8 @@ if (!activity.includes('FLAG_GRANT_PERSISTABLE_URI_PERMISSION') || !activity.inc
 if (!activity.includes('UtteranceProgressListener') || !activity.includes('reportSpeechState("started")') || !activity.includes('reportSpeechState("synthesis_error")')) throw new Error('Native speech must report actual playback start and synthesis failures.');
 if (!html.includes('extensionLooksImage') || !html.includes('declaredImage')) throw new Error('Family photo import must tolerate Android providers that omit image MIME metadata.');
 
-for (const marker of ['function renderFamilyPhotoEffect(source,style)', 'ctx.getImageData(0,0,w,h)', 'original=new Uint8ClampedArray(src)', 'const levels=style===\'cartoon\'?6:8,luma=new Float32Array(w*h)', 'familyPhotoSource(id)', 'خودِ عکس و چهره پردازش می‌شود']) {
-  if (!html.includes(marker)) throw new Error('Whole-photo offline illustration effect missing: ' + marker);
+for (const marker of ['function renderFamilyPhotoEffect(source,style){return Promise.resolve(source);}', 'familyPhotoSource(id)', 'family-filter-cartoon', 'family-filter-watercolor', 'littleWorldPhotoStyle_v1']) {
+  if (!html.includes(marker)) throw new Error('Restored non-destructive family photo display filters missing: ' + marker);
 }
 if (!/applyFamilyPhotoStyle\(style\)/.test(html)) throw new Error('Family photo style selection is not connected to the renderer.');
 
@@ -409,7 +409,7 @@ for (const tab of expectedTabs) {
   if (!markup.includes('data-module-audio="true"')) throw new Error('Shared bilingual audio bar marker missing in ' + tab);
   if (audioBarCount !== 1) throw new Error('Expected exactly one shared bilingual audio bar in ' + tab + '; found ' + audioBarCount);
 }
-if (!html.includes('retryOfflineSpeech()') || !html.includes('درخواست گفتار ثبت شد') || !html.includes('پخش واقعی صدا آغاز شد')) throw new Error('Speech UI must distinguish queued speech from actual playback.');
+if (!html.includes('retryOfflineSpeech()') || !html.includes('درخواست راه‌اندازی دوباره موتور صوتی ثبت شد') || !html.includes('پخش واقعی صدا آغاز شد')) throw new Error('Speech UI must distinguish queued speech from actual playback.');
 const nativeActivity = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/MainActivity.java'), 'utf8');
 for (const voice of ['fa-IR-mana-local','fa-IR-parisa-local','en-US-maya-local','engine.setVoice(selectedVoice)','retrySpeechEngine()','new Voice(voiceName']) if (!nativeActivity.includes(voice)) throw new Error('Native speech must explicitly select bundled female voice: ' + voice);
 
@@ -418,5 +418,8 @@ if (!html.includes('Home dashboard: all learning modules are visible together') 
     !html.includes('تنظیمات و پروفایل') ||
     !html.includes('returnHome();')) {
   throw new Error('Home dashboard/profile separation implementation is missing.');
+}
+for (const marker of ['function fitModuleViewport(tab)', "const fillTabs=['learn','feelings','games','sources']", "p.style.transform='scale('"]) {
+  if (!html.includes(marker)) throw new Error('Responsive one-page module layout missing: ' + marker);
 }
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
