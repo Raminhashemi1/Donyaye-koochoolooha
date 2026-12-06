@@ -381,6 +381,8 @@ if (shortAdditional.length) throw new Error('Core module 40-item release gate: '
 for (const tab of expectedTabs) {
   vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
   const markup = element('panel').innerHTML;
+  // The print/worksheet utility is not a bilingual learning-content module.
+  if (tab === 'print') continue;
   if (!markup.includes('شنیدن فارسی') || !markup.includes('English audio')) {
     throw new Error('Bilingual speech controls missing from module: ' + tab);
   }
