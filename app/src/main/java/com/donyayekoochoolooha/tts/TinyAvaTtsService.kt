@@ -95,8 +95,9 @@ class TinyAvaTtsService : TextToSpeechService() {
         pauseMs: Int,
         maxChunk: Int,
     ): Boolean {
-        var remaining = (TinyAvaEngine.SAMPLE_RATE * pauseMs / 1000) * 2
-        val silence = ByteArray(minOf(maxChunk, remaining.coerceAtLeast(1)))
+        var remaining = ((TinyAvaEngine.SAMPLE_RATE * pauseMs / 1000) * 2) and -2
+        val chunkLimit = (maxChunk.coerceAtLeast(2) and -2)
+        val silence = ByteArray(minOf(chunkLimit, remaining.coerceAtLeast(2)))
         while (remaining > 0 && !stopped.get()) {
             val length = minOf(silence.size, remaining)
             if (callback.audioAvailable(silence, 0, length) != TextToSpeech.SUCCESS) return false
@@ -178,7 +179,9 @@ class TinyAvaTtsService : TextToSpeechService() {
                 val pcm = engine.floatToPcm16Bytes(wave)
                 var offset = 0
                 while (offset < pcm.size && !stopped.get()) {
-                    val len = minOf(maxChunk, pcm.size - offset)
+                    val chunkLimit = (maxChunk.coerceAtLeast(2) and -2)
+                    val len = minOf(chunkLimit, pcm.size - offset) and -2
+                    if (len <= 0) break
                     val res = callback.audioAvailable(pcm, offset, len)
                     if (res != TextToSpeech.SUCCESS) {
                         callback.done()
@@ -192,6 +195,11 @@ class TinyAvaTtsService : TextToSpeechService() {
                         return
                     }
                 }
+            }
+            if (!stopped.get() && sentences.isNotEmpty() && sentences.all { it.isBlank() }) {
+                android.util.Log.e("TinyAvaTtsService", "No synthesizable sentence was produced")
+                callback.error()
+                return
             }
             callback.done()
         } catch (error: Throwable) {
