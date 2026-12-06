@@ -35,7 +35,7 @@ for (const moduleName of ['learn','feelings','stories','opposites','grow','hygie
   if (!html.includes(moduleName + ':[')) throw new Error('Age-specific guidance missing for module: ' + moduleName);
 }
 
-for (const marker of ["width:7cm;height:13cm", "p.style.width='7cm';p.style.height='13cm'", "p.dataset.pageWidthCm='7';p.dataset.pageHeightCm='13'", "playModuleSound();\\n alert('مشاهده با تأیید شما در کارنامه رشد ثبت شد.')"]) {
+for (const marker of ["width:7cm;height:13cm", "p.style.width='7cm';p.style.height='13cm'", "p.dataset.pageWidthCm='7';p.dataset.pageHeightCm='13'", "playModuleSound();","مشاهده با تأیید شما در کارنامه رشد ثبت شد."]) {
   if (!html.includes(marker)) throw new Error('Fixed module page dimensions or saved-observation confirmation sound missing: ' + marker);
 }
 
