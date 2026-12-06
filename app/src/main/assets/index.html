@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="برنامه آموزشی و بازی‌محور دوزبانه برای کودکان ۱ تا ۶ سال؛ با ذخیره‌سازی محلی و قابلیت استفاده آفلاین.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="دنیای کوچولوها؛ همراه خانواده در یادگیری، پرورش مهارت‌ها و رشد کودک ۱ تا ۶ سال با فعالیت‌های آموزشی و بازی‌محور دوزبانه و ذخیره‌سازی محلی.">
 <title>دنیای کوچولوها | نسخه ۱.۳.۱</title>
 <style>
 :root{--ink:#29475b;--blue:#dff3ff;--cream:#fff8e9;--green:#e8f5e8;--line:#d7e5ed;--accent:#4587a8}
@@ -134,7 +134,7 @@ nav button:focus-visible{outline:3px solid #78b8d5;outline-offset:2px}
  <div class="setting-row"><button type="button" class="primary" onclick="saveAppSettings()">ذخیره تنظیمات</button></div>
  <p class="muted">تنظیمات فقط روی همین دستگاه ذخیره می‌شوند.</p>
 </aside><main>
-<header><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap"><div><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.3.1</p></div><button class="settings-tab noPrint" type="button" onclick="toggleSettings()" aria-label="تنظیمات و پروفایل">⚙ تنظیمات و پروفایل</button></div></header>
+<header><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap"><div><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.3.1</p><p class="brand-tagline" style="direction:rtl;font-size:1rem;font-weight:700;color:#43836c;margin:7px 0 0">با عشق یاد بگیر، با شادی رشد کن! 🌱</p><p style="font-size:.88rem;color:#58788a;margin:3px 0 0">همراه خانواده در مسیر یادگیری، پرورش مهارت‌ها و رشد کودک ۱ تا ۶ سال</p></div><button class="settings-tab noPrint" type="button" onclick="toggleSettings()" aria-label="تنظیمات و پروفایل">⚙ تنظیمات و پروفایل</button></div></header>
 <section class="noPrint" id="deviceTools" style="text-align:center">
  <div><b>آماده‌سازی روی گوشی</b></div>
  <button id="installApp" class="primary" type="button" hidden>📲 نصب دنیای کوچولوها</button>
@@ -787,6 +787,35 @@ function closeModuleView(){document.body.classList.remove('module-modal-open');$
 function returnHome(){closeModuleView();$('panel').innerHTML='';currentModule='';}
 window.closeModuleView=closeModuleView;
 let initialPageLoad=true;
+const moduleObservationConfig={
+ mission:{label:'مأموریت امروز',domain:8},feelings:{label:'احساسات',domain:5},learn:{label:'آموزش',domain:1},
+ stories:{label:'قصه',domain:0},story:{label:'قصه',domain:0},opposites:{label:'متضادها',domain:1},
+ grow:{label:'چرخه رشد',domain:1},hygiene:{label:'بهداشت',domain:6},hygienePrint:{label:'کاربرگ بهداشت',domain:6},independence:{label:'من خودم می‌توانم',domain:6},
+ songs:{label:'شعر و سرود',domain:0},teacher:{label:'راهنمای مربی',domain:4},science:{label:'علوم',domain:1},
+ math:{label:'ریاضی',domain:1},language:{label:'زبان',domain:0},alphabet:{label:'الفبا و صداها',domain:0},
+ movement:{label:'حرکت',domain:2},social:{label:'مهارت اجتماعی',domain:4},safety:{label:'ایمنی',domain:9},
+ art:{label:'هنر و خلاقیت',domain:7},games:{label:'بازی و سرگرمی',domain:8}
+};
+const growthDomainNames=['زبان و گفتار','شناخت و تفکر','مهارت‌های حرکتی درشت','مهارت‌های حرکتی ظریف','رشد اجتماعی و تعامل','شناخت و تنظیم احساسات','استقلال و خودمراقبتی','خلاقیت و بازی نمادین','توجه و حل مسئله','مهارت‌های روزمره'];
+function moduleObservationMarkup(tab){
+ const cfg=moduleObservationConfig[tab];if(!cfg)return '';
+ const options=growthDomainNames.map((name,i)=>'<option value="'+i+'" '+(i===cfg.domain?'selected':'')+'>'+name+'</option>').join('');
+ return '<section class="card" data-module-observation="true" style="border:2px solid #cfe7dc;background:#f8fffb;margin-top:18px"><h3>🌱 ثبت مشاهده در کارنامه رشد</h3><p>اگر رفتار یا مهارتی را در این فعالیت واقعاً مشاهده کرده‌اید، والد یا مربی می‌تواند آن را در پرونده همین کودک ثبت کند. صرف بازکردن ماژول یا انجام بازی، به‌تنهایی نشانه یادگیری نیست.</p><div class="growth-form"><label>حوزه رشد<select id="moduleObservationDomain">'+options+'</select></label><label>سطح مشاهده<select id="moduleObservationLevel"><option value="1">۱ · با همراهی نزدیک یا کمک زیاد</option><option value="2">۲ · با راهنمایی و یادآوری</option><option value="3">۳ · اغلب مستقل</option><option value="4">۴ · مستقل در موقعیت‌های متنوع</option></select></label><label>یادداشت والد یا مربی (اختیاری)<textarea id="moduleObservationNote" rows="2" maxlength="1000" placeholder="نمونه واقعی رفتار کودک را بنویسید..."></textarea></label><label style="display:flex;align-items:flex-start;gap:8px;font-weight:normal"><input id="moduleObservationConsent" type="checkbox" style="width:auto;margin-top:6px"> من والد یا مربی هستم و این مشاهده را شخصاً تأیید می‌کنم.</label><button type="button" class="primary" onclick="saveModuleObservation('+JSON.stringify(tab)+')">ثبت مشاهده تأییدشده</button></div><p class="report-note">این ثبت آموزشی و مشاهده‌ای است؛ امتیاز آزمون، تشخیص یا مقایسه با کودکان دیگر نیست. داده‌ها فقط روی همین دستگاه ذخیره می‌شوند.</p></section>';
+}
+window.saveModuleObservation=function(tab){
+ const cfg=moduleObservationConfig[tab],domainEl=$('moduleObservationDomain'),levelEl=$('moduleObservationLevel'),noteEl=$('moduleObservationNote'),consent=$('moduleObservationConsent');
+ if(!cfg||!domainEl||!levelEl||!consent||!consent.checked){alert('برای ثبت، تأیید والد یا مربی را فعال کنید.');return;}
+ const domain=Number(domainEl.value),level=Number(levelEl.value),now=new Date(),date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ if(!Number.isInteger(domain)||domain<0||domain>=growthDomainNames.length||!Number.isInteger(level)||level<1||level>4){alert('حوزه و سطح مشاهده معتبر نیست.');return;}
+ const note=(noteEl?.value||'').trim().slice(0,1000);
+ if(!window.confirm('آیا تأیید می‌کنید این رفتار را در کودک مشاهده کرده‌اید و می‌خواهید در کارنامه رشد ثبت شود؟'))return;
+ const profile=activeProfile(),key='littleWorldGrowth_'+((profile&&profile.growthKey)||activeChildId||child);
+ const rec={id:'module-'+Date.now().toString(36),period:date.slice(0,7),domain,indicator:cfg.label+' · مشاهده از ماژول '+cfg.label,level,date,note,module:tab,moduleLabel:cfg.label,source:'module-confirmed',confirmedBy:'parent-or-educator'};
+ let records=[];try{records=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(records))throw new Error('invalid growth data');records.push(rec);localStorage.setItem(key,JSON.stringify(records));}
+ catch(e){alert('ذخیره مشاهده ممکن نشد؛ فضای ذخیره‌سازی دستگاه یا پرونده رشد را بررسی کنید.');return;}
+ if(noteEl)noteEl.value='';consent.checked=false;
+ alert('مشاهده با تأیید شما در کارنامه رشد ثبت شد.');
+};
 function finishModuleView(tab){
  if(initialPageLoad)return;
  playModuleSound();
@@ -795,6 +824,7 @@ function finishModuleView(tab){
  const labels={mission:'ماموریت امروز',feelings:'احساسات',learn:'آموزش',stories:'قصه',story:'قصه',opposites:'متضادها',grow:'چرخه رشد',hygiene:'بهداشت',songs:'شعر و سرود',print:'کاربرگ',teacher:'راهنمای مربی',science:'علوم',math:'ریاضی',language:'زبان',movement:'حرکت',social:'مهارت اجتماعی',safety:'ایمنی',art:'هنر و خلاقیت',independence:'من خودم می‌تونم',growth:'کارنامه رشد',games:'بازی و سرگرمی',sources:'منابع',privacy:'حریم خصوصی',alphabet:'الفبا و صداها',hygienePrint:'کاربرگ بهداشت'};
  const englishLabels={mission:'Daily mission',feelings:'Feelings',learn:'Learning',stories:'Stories',story:'Stories',opposites:'Opposites',grow:'Life cycles',hygiene:'Hygiene',songs:'Songs',print:'Worksheets',teacher:'Teacher guide',science:'Science',math:'Math',language:'Language',movement:'Movement',social:'Social skills',safety:'Safety',art:'Art and creativity',independence:'Independence',growth:'Growth record',games:'Games',sources:'Learning resources',privacy:'Privacy',alphabet:'Alphabet and sounds',hygienePrint:'Hygiene worksheet'};
  const label=labels[tab]||'ماژول آموزشی';
+ const observationMarkup=moduleObservationMarkup(tab);if(observationMarkup&&!String(p.innerHTML).includes('data-module-observation'))p.innerHTML+=observationMarkup;
  // Remove only the injected module-level audio bars; item-specific pronunciation controls remain intact.
  const silentModules=new Set(['movement','growth','sources','privacy','print','hygienePrint','teacher','art']);
  if(silentModules.has(tab)){
