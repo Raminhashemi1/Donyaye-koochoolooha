@@ -154,9 +154,9 @@ nav button:focus-visible{outline:3px solid #78b8d5;outline-offset:2px}
  <label>بارگذاری عکس مادر<input id="motherPhotoFile" type="file" accept="image/*" onchange="saveFamilyPhoto(event,'mother')"></label>
  <label>بارگذاری عکس فرزند انتخاب‌شده<input id="childPhotoFile" type="file" accept="image/*" onchange="saveFamilyPhoto(event,'child')"></label>
  <label class="family-consent"><input id="familyPhotoConsent" type="checkbox"> رضایت دارم عکس‌های خانوادگی روی همین دستگاه ذخیره شوند؛ می‌دانم می‌توانم هر عکس را جداگانه حذف کنم.</label>
- <label>جلوه نمایش عکس‌ها<select id="familyPhotoStyle" onchange="setFamilyPhotoStyle(this.value)"><option value="natural">طبیعی</option><option value="cartoon">رنگی و کارتونی‌نما</option><option value="watercolor">آبرنگ ملایم</option><option value="dream">فانتزی و درخشان</option></select></label><p id="photoEffectStatus" class="family-note" aria-live="polite">جلوه انتخاب‌شده روی عکس‌های بارگذاری‌شده اعمال می‌شود.</p></div>
+ <label>جلوه نمایش عکس‌ها<select id="familyPhotoStyle" onchange="setFamilyPhotoStyle(this.value)"><option value="natural">طبیعی</option><option value="cartoon">کارتونی‌نمای رنگی (فیلتر)</option><option value="watercolor">آبرنگ ملایم</option><option value="dream">فانتزی و درخشان</option></select></label><p id="photoEffectStatus" class="family-note" aria-live="polite">جلوه انتخاب‌شده روی عکس‌های بارگذاری‌شده اعمال می‌شود.</p></div>
  <div class="family-actions"><button type="button" onclick="removeFamilyPhoto('mother')">حذف عکس مادر</button><button type="button" onclick="removeFamilyPhoto('child')">حذف عکس فرزند</button><button type="button" onclick="prepareNewChild()">＋ افزودن فرزند</button><button type="button" onclick="removeCurrentChild()">حذف پروفایل انتخاب‌شده</button></div>
- <p class="family-note">جلوه‌ها به‌صورت واقعی روی تمام پیکسل‌های عکس و به‌صورت آفلاین پردازش می‌شوند؛ نسخه اصلی عکس محفوظ می‌ماند. این جلوه هنری است و ادعای بازسازی هوشمند چهره ندارد.</p></section>
+ <p class="family-note">جلوه‌ها فیلترهای نمایشی ساده هستند و فایل اصلی عکس را تغییر نمی‌دهند.</p></section>
 <h2 id="hello" class="center"></h2><p id="ageNote" class="center muted"></p>
 
 <nav class="noPrint"><button onclick="show('mission')">⭐ مأموریت امروز</button><button onclick="show('feelings')">💛 احساسات</button><button onclick="show('learn')">🍎 آموزش</button><button onclick="show('stories')">📖 قصه</button><button onclick="show('opposites')">↔️ متضادها</button><button onclick="show('grow')">🌱 رشد</button><button onclick="show('hygiene')">🧼 بهداشت</button><button onclick="show('independence')">🌟 من خودم می‌تونم</button><button onclick="show('songs')">🎵 شعر و سرود</button><button onclick="show('print')">🖨 کاربرگ PDF</button><button onclick="show('teacher')">👩‍🏫 مربی</button><button onclick="show('science')">🔬 علوم</button><button onclick="show('math')">🔢 ریاضی</button><button onclick="show('language')">🔤 زبان</button><button onclick="show('alphabet')">🔠 الفبا و صداها</button><button onclick="show('movement')">🤸 حرکت</button><button onclick="show('social')">🤝 مهارت اجتماعی</button><button onclick="show('safety')">🛟 ایمنی</button><button onclick="show('art')">🎨 هنر</button><button onclick="show('growth')">📊 کارنامه رشد</button><button onclick="show('games')">🎮 بازی و سرگرمی</button><button onclick="show('sources')">📚 منابع</button><button onclick="show('privacy')">🔒 حریم خصوصی</button></nav>
@@ -765,6 +765,25 @@ function finishModuleView(tab){
  p.classList.add('module-modal');
  document.body.classList.add('module-modal-open');
  p.innerHTML='<div class="module-modal-head"><b>'+safeText(label)+'</b><button type="button" onclick="closeModuleView()" aria-label="بازگشت به خانه">⌂ بازگشت به خانه</button></div>'+p.innerHTML;
+ fitModuleViewport(tab);
+}
+function fitModuleViewport(tab){
+ const p=$('panel');if(!p||!p.classList.contains('module-modal'))return;
+ const fillTabs=['learn','feelings','games','sources'];
+ p.dataset.fillScreen=fillTabs.includes(tab)?'true':'false';
+ p.style.transform='none';p.style.transformOrigin='top center';p.style.maxHeight='none';p.style.overflow='visible';
+ p.style.minHeight=fillTabs.includes(tab)?'calc(100dvh - 16px)':'0';
+ p.style.display=fillTabs.includes(tab)?'flex':'block';
+ p.style.flexDirection='column';p.style.justifyContent=fillTabs.includes(tab)?'space-evenly':'initial';
+ p.style.gap=fillTabs.includes(tab)?'clamp(8px,2vh,20px)':'';
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  if(!p.isConnected||!p.classList.contains('module-modal'))return;
+  const available=Math.max(240,window.innerHeight-(parseFloat(getComputedStyle(p).top)||8)-12);
+  const natural=Math.max(p.scrollHeight,p.getBoundingClientRect().height);
+  const scale=Math.min(1,available/natural);
+  p.style.transform='scale('+Math.max(.58,scale).toFixed(3)+')';
+  p.style.overflow='visible';
+ }));
 }
 show=function(tab){currentModule=tab;if(tab==='games'){renderMiniGame();return;}if(tab==='sources'){renderResourceList();return;}let p=$('panel');if(tab==='alphabet'){
 const faLetters=[
@@ -1031,41 +1050,27 @@ function renderFamilyHome(){const p=activeProfile(),mi=$('motherPortrait'),mp=$(
  const list=$('familyPeople');if(list)list.innerHTML=familyProfiles.map(x=>'<button type="button" class="'+(x.id===activeChildId?'active':'')+'" onclick="switchChildProfile(\''+x.id.replace(/[^a-zA-Z0-9_-]/g,'')+'\')">'+(x.id===activeChildId?'✓ ':'')+safeText(x.child)+' · '+safeText(ageNames[Math.max(0,Math.min(4,Number(x.age)||0))])+'</button>').join('');
  const style=localStorage.getItem('littleWorldPhotoStyle_v1')||'natural';if($('familyPhotoStyle'))$('familyPhotoStyle').value=style;applyFamilyPhotoStyle(style);}
 function familyPhotoSource(id){if(id==='motherPortrait')return motherPhotoData||'';const p=activeProfile();return p&&p.photo||'';}
-function quantizePhotoChannel(value,levels){const step=255/(levels-1);return Math.max(0,Math.min(255,Math.round(value/step)*step));}
-function renderFamilyPhotoEffect(source,style){
- return new Promise((resolve,reject)=>{
-  const img=new Image();img.onload=()=>{
-   try{
-    const max=520,scale=Math.min(1,max/Math.max(img.naturalWidth||img.width,img.naturalHeight||img.height));
-    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
-    const ctx=canvas.getContext('2d',{willReadFrequently:true});if(!ctx)throw new Error('canvas unavailable');
-    ctx.drawImage(img,0,0,canvas.width,canvas.height);
-    if(style==='natural'){resolve(canvas.toDataURL('image/jpeg',.88));return;}
-    const w=canvas.width,h=canvas.height,frame=ctx.getImageData(0,0,w,h),src=frame.data,original=new Uint8ClampedArray(src);
-    if(style==='watercolor'){
-     for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=(y*w+x)*4;for(let c=0;c<3;c++){const sum=original[i+c]*4+original[i-4+c]+original[i+4+c]+original[i-w*4+c]+original[i+w*4+c];src[i+c]=quantizePhotoChannel(sum/8,9);}}
-     for(let i=0;i<src.length;i+=4){src[i]=Math.min(255,src[i]*1.04+4);src[i+1]=Math.min(255,src[i+1]*1.03+3);src[i+2]=Math.min(255,src[i+2]*1.02+2);}
-    }else{
-     const levels=style==='cartoon'?6:8,luma=new Float32Array(w*h);
-     for(let p=0,i=0;p<luma.length;p++,i+=4){const r=original[i],g=original[i+1],b=original[i+2],avg=(r+g+b)/3,sat=style==='cartoon'?1.13:1.18;luma[p]=.299*r+.587*g+.114*b;src[i]=quantizePhotoChannel(avg+(r-avg)*sat,levels);src[i+1]=quantizePhotoChannel(avg+(g-avg)*sat,levels);src[i+2]=quantizePhotoChannel(avg+(b-avg)*sat,levels);}
-     for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){
-      const p=y*w+x,i=p*4,gx=-luma[p-w-1]+luma[p-w+1]-2*luma[p-1]+2*luma[p+1]-luma[p+w-1]+luma[p+w+1],gy=-luma[p-w-1]-2*luma[p-w]-luma[p-w+1]+luma[p+w-1]+2*luma[p+w]+luma[p+w+1],edge=Math.min(1,Math.sqrt(gx*gx+gy*gy)/520)*(style==='cartoon'?.42:.20);
-      if(edge>.055){src[i]*=1-edge;src[i+1]*=1-edge;src[i+2]*=1-edge;}
-     }
-    }
-    ctx.putImageData(frame,0,0);resolve(canvas.toDataURL('image/jpeg',.88));
-   }catch(error){reject(error);}
-  };img.onerror=()=>reject(new Error('image decode failed'));img.src=source;
- });
-}
+function renderFamilyPhotoEffect(source,style){return Promise.resolve(source);}
 let familyPhotoRenderToken=0;
 async function applyFamilyPhotoStyle(style){
- const names={natural:'عکس اصلی',cartoon:'تصویر انیمیشنی کارتونی',watercolor:'تصویر نقاشی آبرنگی',dream:'تصویر فانتزی و درخشان'},selected=['natural','cartoon','watercolor','dream'].includes(style)?style:'natural',token=++familyPhotoRenderToken;
- await Promise.all(['motherPortrait','childPortrait'].map(async id=>{const el=$(id),source=familyPhotoSource(id);if(!el||!source)return;try{const rendered=await renderFamilyPhotoEffect(source,selected);if(token===familyPhotoRenderToken&&el.isConnected)el.src=rendered;}catch(error){if(token===familyPhotoRenderToken)el.src=source;}}));
+ const names={natural:'عکس اصلی',cartoon:'کارتونی‌نما با فیلتر رنگی',watercolor:'آبرنگ ملایم',dream:'فانتزی و درخشان'};
+ const selected=['natural','cartoon','watercolor','dream'].includes(style)?style:'natural';
+ const token=++familyPhotoRenderToken;
+ await Promise.all(['motherPortrait','childPortrait'].map(async id=>{
+  const el=$(id),source=familyPhotoSource(id);if(!el)return;
+  el.classList.remove('family-filter-natural','family-filter-cartoon','family-filter-watercolor','family-filter-dream');
+  el.classList.add('family-filter-'+selected);
+  if(source&&el.src!==source)el.src=source;
+ }));
+ if(token!==familyPhotoRenderToken)return;
  const picker=$('familyPhotoStyle');if(picker&&picker.value!==selected)picker.value=selected;
- const label=$('photoEffectStatus');if(label)label.textContent='جلوه فعال: '+names[selected]+'؛ خودِ عکس و چهره پردازش می‌شود و نسخه اصلی محفوظ می‌ماند.';
+ const label=$('photoEffectStatus');if(label)label.textContent='جلوه نمایش فعال: '+names[selected]+'؛ عکس اصلی بدون تغییر ذخیره می‌ماند.';
 }
-window.setFamilyPhotoStyle=function(style){if(!['natural','cartoon','watercolor','dream'].includes(style))style='natural';try{localStorage.setItem('littleWorldPhotoStyle_v1',style)}catch(e){}applyFamilyPhotoStyle(style);};
+window.setFamilyPhotoStyle=function(style){
+ if(!['natural','cartoon','watercolor','dream'].includes(style))style='natural';
+ try{localStorage.setItem('littleWorldPhotoStyle_v1',style)}catch(e){}
+ applyFamilyPhotoStyle(style);
+};
 window.switchChildProfile=function(id){const p=familyProfiles.find(x=>x.id===id);if(!p)return;activeChildId=id;child=cleanName(p.child,'دوست کوچولو');childEn=cleanName(p.childEn,'little friend');age=Math.max(0,Math.min(4,Number(p.age)||0));$('nm').value=child;$('eng').value=childEn;$('age').value=String(age);$('hello').textContent='سلام '+child+' جان! خوش آمدی 🌈';$('ageNote').textContent='گروه سنی: '+ageNames[age]+' — '+ageNotes[age];familyWrite();renderFamilyHome();returnHome();};
 window.prepareNewChild=function(){$('nm').value='';$('eng').value='';$('age').value='0';activeChildId='';$('hello').textContent='افزودن فرزند جدید 🌈';$('ageNote').textContent='نام و گروه سنی را وارد کنید؛ سپس «ذخیره مشخصات فرزند» را بزنید.';renderFamilyHome();};
 window.removeFamilyPhoto=function(who){if(!confirm(who==='mother'?'عکس مادر از این دستگاه حذف شود؟':'عکس فرزند انتخاب‌شده از این دستگاه حذف شود؟'))return;if(who==='mother'){motherPhotoData='';try{localStorage.removeItem(MOTHER_STORE)}catch(e){alert('حذف عکس مادر ممکن نشد.');return;}}else{const p=activeProfile();if(!p)return;p.photo='';if(!familyWrite())return;}renderFamilyHome();};
