@@ -778,13 +778,21 @@ function fitModuleViewport(tab){
  p.style.gap=fillTabs.includes(tab)?'clamp(8px,2vh,20px)':'';
  requestAnimationFrame(()=>requestAnimationFrame(()=>{
   if(!p.isConnected||!p.classList.contains('module-modal'))return;
-  const available=Math.max(240,window.innerHeight-(parseFloat(getComputedStyle(p).top)||8)-12);
+  const viewportHeight=window.visualViewport?.height||window.innerHeight;
+  const available=Math.max(220,viewportHeight-(parseFloat(getComputedStyle(p).top)||8)-12);
   const natural=Math.max(p.scrollHeight,p.getBoundingClientRect().height);
   const scale=Math.min(1,available/natural);
-  p.style.transform='scale('+Math.max(.58,scale).toFixed(3)+')';
+  const fitted=Math.max(.38,scale);
+  p.dataset.fitScale=fitted.toFixed(3);
+  p.style.transform='scale('+fitted.toFixed(3)+')';
   p.style.overflow='visible';
  }));
 }
+function refitCurrentModule(){
+ if(currentModule&&$('panel')?.classList.contains('module-modal'))fitModuleViewport(currentModule);
+}
+window.addEventListener('resize',refitCurrentModule,{passive:true});
+window.visualViewport?.addEventListener('resize',refitCurrentModule,{passive:true});
 show=function(tab){currentModule=tab;if(tab==='games'){renderMiniGame();return;}if(tab==='sources'){renderResourceList();return;}let p=$('panel');if(tab==='alphabet'){
 const faLetters=[
 ['ا','الف',[['آب','💧'],['اسب','🐎'],['انار','🍎']]],
