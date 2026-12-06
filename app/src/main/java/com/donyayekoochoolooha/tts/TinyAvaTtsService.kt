@@ -114,7 +114,7 @@ class TinyAvaTtsService : TextToSpeechService() {
         if (request == null || callback == null) return
         stopped.set(false)
 
-        val rawChars = request.charSequenceText?.toString().orEmpty()
+        val rawChars = request.charSequenceText?.toString() ?: request.text.orEmpty()
         val text = if (rawChars == "\u200c") rawChars else rawChars.trim()
         if (text.isEmpty()) {
             callback.start(TinyAvaEngine.SAMPLE_RATE, AudioFormat.ENCODING_PCM_16BIT, 1)
@@ -154,6 +154,7 @@ class TinyAvaTtsService : TextToSpeechService() {
         callback.start(TinyAvaEngine.SAMPLE_RATE, AudioFormat.ENCODING_PCM_16BIT, 1)
         val maxChunk = callback.maxBufferSize.coerceAtLeast(4096)
 
+        var emittedAudio = false
         try {
             val sentences = PersianTextNormalizer.splitSentences(text)
             for ((sentenceIndex, sent) in sentences.withIndex()) {
@@ -176,6 +177,7 @@ class TinyAvaTtsService : TextToSpeechService() {
                 }
                 if (wave.isEmpty()) continue
 
+                emittedAudio = true
                 val pcm = engine.floatToPcm16Bytes(wave)
                 var offset = 0
                 while (offset < pcm.size && !stopped.get()) {
@@ -196,8 +198,8 @@ class TinyAvaTtsService : TextToSpeechService() {
                     }
                 }
             }
-            if (!stopped.get() && sentences.isNotEmpty() && sentences.all { it.isBlank() }) {
-                android.util.Log.e("TinyAvaTtsService", "No synthesizable sentence was produced")
+            if (!stopped.get() && !emittedAudio) {
+                android.util.Log.e("TinyAvaTtsService", "No audio samples were produced (sentences=${sentences.size}, language=$reqLang, voice=$reqVoice)")
                 callback.error()
                 return
             }
