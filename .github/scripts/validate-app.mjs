@@ -414,6 +414,7 @@ for (const tab of expectedTabs) {
   if (!markup.includes('data-module-audio="true"')) throw new Error('Shared bilingual audio bar marker missing in ' + tab);
   if (audioBarCount !== 1) throw new Error('Expected exactly one shared bilingual audio bar in ' + tab + '; found ' + audioBarCount);
 }
+if (!html.includes('function paginateModuleContent(panel,tab)') || !html.includes('data-page-prev') || !html.includes('data-page-next') || !html.includes('صفحه بعد')) throw new Error('Long modules must use single-screen pagination with previous/next controls.');
 if (!html.includes('songReadingReferences') || !html.includes('contentCredit') || !html.includes('readingRef.detail')) throw new Error('Poetry cards must show clear authorship and age-matched reading references.');
 if (!html.includes('retryOfflineSpeech()') || !html.includes('درخواست راه‌اندازی دوباره موتور صوتی ثبت شد') || !html.includes('پخش واقعی صدا آغاز شد')) throw new Error('Speech UI must distinguish queued speech from actual playback.');
 const nativeActivity = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/MainActivity.java'), 'utf8');
