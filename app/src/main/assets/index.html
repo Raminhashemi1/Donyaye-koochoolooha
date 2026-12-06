@@ -801,7 +801,63 @@ function finishModuleView(tab){
  p.classList.add('module-modal');
  document.body.classList.add('module-modal-open');
  p.innerHTML='<div class="module-modal-head"><b>'+safeText(label)+'</b><button type="button" onclick="closeModuleView()" aria-label="بازگشت به خانه">⌂ بازگشت به خانه</button></div>'+p.innerHTML;
+ paginateModuleContent(p,tab);
  fitModuleViewport(tab);
+}
+function paginateModuleContent(panel,tab){
+ if(!panel||panel.dataset.paginationReady==='true')return;
+ panel.dataset.paginationReady='true';
+ const forbidden='.module-audio-controls,.module-modal-head,.module-page-nav,.card,.activity,.toolbar,.quiz-card,.game-card,[data-no-paginate="true"]';
+ const candidates=[...panel.querySelectorAll('div,section,article,ul,ol,main')].filter(el=>{
+  if(el.closest(forbidden))return false;
+  const count=[...el.children].filter(child=>!child.classList.contains('module-page-nav')).length;
+  return count>=5;
+ });
+ if(!candidates.length)return;
+ candidates.sort((a,b)=>b.children.length-a.children.length);
+ const target=candidates[0],nodes=[...target.childNodes],elementCount=nodes.filter(n=>n.nodeType===1).length;
+ if(elementCount<5)return;
+ const pageSize=3,pages=[];
+ let current=[],count=0;
+ nodes.forEach(node=>{
+  current.push(node);
+  if(node.nodeType===1)count++;
+  if(count>=pageSize){pages.push(current);current=[];count=0;}
+ });
+ if(current.length)pages.push(current);
+ if(pages.length<2)return;
+ const fragment=document.createDocumentFragment();
+ pages.forEach((items,index)=>{
+  const page=document.createElement('section');
+  page.className='module-page';
+  page.dataset.pageIndex=String(index);
+  page.style.cssText='box-sizing:border-box;width:100%;min-width:0;display:'+(index===0?'block':'none')+';';
+  items.forEach(node=>page.appendChild(node));
+  fragment.appendChild(page);
+ });
+ target.appendChild(fragment);
+ const nav=document.createElement('nav');
+ nav.className='module-page-nav';
+ nav.setAttribute('aria-label','پیمایش صفحات ماژول');
+ nav.style.cssText='display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:14px auto 4px;padding:8px;position:relative;z-index:2;';
+ nav.innerHTML='<button type="button" class="secondary" data-page-prev disabled>صفحه قبل</button><span data-page-status aria-live="polite"></span><button type="button" class="primary" data-page-next>صفحه بعد</button>';
+ target.parentNode.insertBefore(nav,target.nextSibling);
+ let active=0;
+ const pageNodes=[...target.querySelectorAll(':scope > .module-page')];
+ const prev=nav.querySelector('[data-page-prev]'),next=nav.querySelector('[data-page-next]'),status=nav.querySelector('[data-page-status]');
+ function renderPage(){
+  pageNodes.forEach((page,index)=>{page.style.display=index===active?'block':'none';page.setAttribute('aria-hidden',index===active?'false':'true');});
+  prev.disabled=active===0;
+  next.disabled=active===pageNodes.length-1;
+  status.textContent='صفحه '+(active+1)+' از '+pageNodes.length;
+  nav.querySelector('[data-page-prev]').textContent=active===0?'ابتدای ماژول':'صفحه قبل';
+  next.textContent=active===pageNodes.length-1?'پایان ماژول':'صفحه بعد';
+  requestAnimationFrame(()=>fitModuleViewport(tab));
+ }
+ prev.addEventListener('click',()=>{if(active>0){active--;renderPage();}});
+ next.addEventListener('click',()=>{if(active<pageNodes.length-1){active++;renderPage();}});
+ panel.dataset.pageCount=String(pageNodes.length);
+ renderPage();
 }
 function fitModuleViewport(tab){
  const p=$('panel');if(!p||!p.classList.contains('module-modal'))return;
