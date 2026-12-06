@@ -398,6 +398,9 @@ vm.runInContext("window.missionIndex=40; show('mission')", sandbox, { timeout: 3
 if (!element('panel').innerHTML.includes('1 از 40')) throw new Error('Mission navigation does not wrap at the end.');
 const miniGameCount = vm.runInContext('miniGames.length', sandbox);
 if (miniGameCount < 30) throw new Error('Mini-games module must provide at least 30 activities; found ' + miniGameCount);
+const shuffledPositions = vm.runInContext(`(()=>{const positions=[];for(let i=0;i<12;i++){const q=randomizeAnswerOptions({opts:['A','B','C'],a:0},'a');if(q.opts[q.a]!=='A')throw new Error('Correct answer mapping was lost during shuffle');positions.push(q.a);}return positions;})()`, sandbox);
+if (new Set(shuffledPositions).size < 2 || shuffledPositions.some((position,index)=>index>0&&position===shuffledPositions[index-1])) throw new Error('Correct answers must move between option positions and not remain fixed.');
+if (!html.includes('songReadingReferences') || !html.includes('readingReference') || !html.includes('منبع و اعتبار محتوا') || !html.includes('https://www.kanoonarchive.org/works')) throw new Error('Age-banded poetry source references are missing.');
 vm.runInContext("show('games')", sandbox, { timeout: 3000 });
 if (!element('panel').innerHTML.includes('بازی 1 از 30') || !element('panel').innerHTML.includes('English audio')) throw new Error('Mini-games initial screen or bilingual audio missing.');
 vm.runInContext('window.nextMiniGame()', sandbox, { timeout: 3000 });
@@ -411,6 +414,7 @@ for (const tab of expectedTabs) {
   if (!markup.includes('data-module-audio="true"')) throw new Error('Shared bilingual audio bar marker missing in ' + tab);
   if (audioBarCount !== 1) throw new Error('Expected exactly one shared bilingual audio bar in ' + tab + '; found ' + audioBarCount);
 }
+if (!html.includes('songReadingReferences') || !html.includes('contentCredit') || !html.includes('readingRef.detail')) throw new Error('Poetry cards must show clear authorship and age-matched reading references.');
 if (!html.includes('retryOfflineSpeech()') || !html.includes('درخواست راه‌اندازی دوباره موتور صوتی ثبت شد') || !html.includes('پخش واقعی صدا آغاز شد')) throw new Error('Speech UI must distinguish queued speech from actual playback.');
 const nativeActivity = fs.readFileSync(path.join(root, 'app/src/main/java/com/donyayekoochoolooha/MainActivity.java'), 'utf8');
 for (const voice of ['fa-IR-mana-local','fa-IR-parisa-local','en-US-maya-local','engine.setVoice(selectedVoice)','retrySpeechEngine()','new Voice(voiceName']) if (!nativeActivity.includes(voice)) throw new Error('Native speech must explicitly select bundled female voice: ' + voice);
