@@ -745,7 +745,8 @@ function randomizeAnswerOptions(question, answerKey){
  for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
  let correctPosition=order.indexOf(question[answerKey]);
  if(count>1&&correctPosition===lastCorrectOptionPosition){
-  const shift=(correctPosition+1)%count;
+  const desiredPosition=(lastCorrectOptionPosition+1)%count;
+  const shift=(correctPosition-desiredPosition+count)%count;
   order.push(...order.splice(0,shift));
  }
  const result={...question,opts:order.map(i=>question.opts[i]),[answerKey]:order.indexOf(question[answerKey])};
