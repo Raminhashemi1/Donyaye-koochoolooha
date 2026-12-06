@@ -28,6 +28,10 @@ for (const marker of ['function moduleObservationMarkup(tab)', 'window.saveModul
   if (!html.includes(marker)) throw new Error('Parent-confirmed growth observation flow missing: ' + marker);
 }
 if (!html.includes('با عشق یاد بگیر، با شادی رشد کن!') || !html.includes('همراه خانواده در مسیر یادگیری')) throw new Error('Parent-facing app tagline is missing.');
+for (const marker of ["width:7cm;height:13cm", "p.style.width='7cm';p.style.height='13cm'", "p.dataset.pageWidthCm='7';p.dataset.pageHeightCm='13'", "playModuleSound();\\n alert('مشاهده با تأیید شما در کارنامه رشد ثبت شد.')"]) {
+  if (!html.includes(marker)) throw new Error('Fixed module page dimensions or saved-observation confirmation sound missing: ' + marker);
+}
+
 
 if (html.includes('window.print()')) throw new Error('Use the native-aware printDocument bridge.');
 const webManifest = JSON.parse(fs.readFileSync(path.join(assets, 'manifest.webmanifest'), 'utf8'));
