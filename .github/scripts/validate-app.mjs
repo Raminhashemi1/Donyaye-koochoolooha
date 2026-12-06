@@ -35,8 +35,8 @@ for (const moduleName of ['learn','feelings','stories','opposites','grow','hygie
   if (!html.includes(moduleName + ':[')) throw new Error('Age-specific guidance missing for module: ' + moduleName);
 }
 
-for (const marker of ["width:7cm;height:13cm", "p.style.width='7cm';p.style.height='13cm'", "p.dataset.pageWidthCm='7';p.dataset.pageHeightCm='13'", "playModuleSound();","مشاهده با تأیید شما در کارنامه رشد ثبت شد."]) {
-  if (!html.includes(marker)) throw new Error('Fixed module page dimensions or saved-observation confirmation sound missing: ' + marker);
+for (const marker of ["width:100vw;height:100vh;height:100dvh", "p.style.width='100vw';p.style.height='100vh';p.style.height='100dvh'", "p.dataset.pageWidth='viewport';p.dataset.pageHeight='viewport'", "overflow-y:auto", "playModuleSound();","مشاهده با تأیید شما در کارنامه رشد ثبت شد."]) {
+  if (!html.includes(marker)) throw new Error('Full-screen module viewport or saved-observation confirmation sound missing: ' + marker);
 }
 
 
@@ -454,7 +454,7 @@ if (!html.includes('Home dashboard: all learning modules are visible together') 
     !html.includes('returnHome();')) {
   throw new Error('Home dashboard/profile separation implementation is missing.');
 }
-for (const marker of ['function fitModuleViewport(tab)', "p.dataset.pageWidthCm='7';p.dataset.pageHeightCm='13'", "p.style.width='7cm';p.style.height='13cm'", 'function refitCurrentModule()', 'visualViewport?.addEventListener']) {
-  if (!html.includes(marker)) throw new Error('Fixed 7x13 cm module page layout missing: ' + marker);
+for (const marker of ['function fitModuleViewport(tab)', "p.dataset.pageWidth='viewport';p.dataset.pageHeight='viewport'", "p.style.width='100vw';p.style.height='100vh';p.style.height='100dvh'", 'function refitCurrentModule()', 'visualViewport?.addEventListener']) {
+  if (!html.includes(marker)) throw new Error('Full-device module viewport layout missing: ' + marker);
 }
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
