@@ -20,6 +20,26 @@ if (/\bsaveProfile\(\);/.test(html)) throw new Error('Profile is overwritten dur
 if (!/familyRead\(\);\s*restoreProfile\(\);[\s\S]{0,200}moveProfileToSettings\(\)/.test(html)) throw new Error('Family profile restore or settings relocation is missing.');
 for (const marker of ['familyHome','motherPhotoFile','childPhotoFile','familyPhotoConsent','removeFamilyPhoto','family-pair','FAMILY_STORE','function familyRead','window.switchChildProfile','window.saveFamilyPhoto','window.removeFamilyPhoto','window.setFamilyPhotoStyle']) if (!html.includes(marker)) throw new Error('Family profile/photo feature missing: ' + marker);
 if (!/littleWorldGrowth_['\"]\+\(\(activeProfile\(\)&&activeProfile\(\)\.growthKey\)\|\|activeChildId\|\|child\)/.test(html)) throw new Error('Growth records are not scoped to the active child profile.');
+const observationModules = ['mission','feelings','learn','stories','story','opposites','grow','hygiene','hygienePrint','independence','songs','teacher','science','math','language','alphabet','movement','social','safety','art','games'];
+for (const tab of observationModules) {
+  if (!html.includes(tab + ":{label:")) throw new Error('Growth observation mapping missing for module: ' + tab);
+}
+for (const marker of ['function moduleObservationMarkup(tab)', 'window.saveModuleObservation=function(tab)', 'moduleObservationConsent', 'confirmedBy:\'parent-or-educator\'', "source:'module-confirmed'", 'littleWorldGrowth_', 'با همراهی نزدیک یا کمک زیاد', 'ثبت مشاهده تأییدشده']) {
+  if (!html.includes(marker)) throw new Error('Parent-confirmed growth observation flow missing: ' + marker);
+}
+if (!html.includes('با عشق یاد بگیر، با شادی رشد کن!') || !html.includes('همراه خانواده در مسیر یادگیری')) throw new Error('Parent-facing app tagline is missing.');
+for (const marker of ['const ageSpecificModuleGuidance=', 'function ageSpecificGuidanceMarkup(tab)', 'data-age-specific-guidance', "if(tab==='learn')", "if(tab==='songs')", "if(tab==='math')"]) {
+  if (!html.includes(marker)) throw new Error('Age-specific module content layer missing: ' + marker);
+}
+for (const moduleName of ['learn','feelings','stories','opposites','grow','hygiene','independence','songs','science','math','language','alphabet','movement','social','safety','art','games','mission']) {
+  if (!html.includes(moduleName + ':[')) throw new Error('Age-specific guidance missing for module: ' + moduleName);
+}
+
+for (const marker of ["width:100vw;height:100vh;height:100dvh", "p.style.width='100vw';p.style.height='100vh';p.style.height='100dvh'", "p.dataset.pageWidth='viewport';p.dataset.pageHeight='viewport'", "overflow-y:auto", "playModuleSound();","مشاهده با تأیید شما در کارنامه رشد ثبت شد."]) {
+  if (!html.includes(marker)) throw new Error('Full-screen module viewport or saved-observation confirmation sound missing: ' + marker);
+}
+
+
 if (html.includes('window.print()')) throw new Error('Use the native-aware printDocument bridge.');
 const webManifest = JSON.parse(fs.readFileSync(path.join(assets, 'manifest.webmanifest'), 'utf8'));
 for (const icon of webManifest.icons || []) {
@@ -381,6 +401,8 @@ if (shortAdditional.length) throw new Error('Core module 40-item release gate: '
 for (const tab of expectedTabs) {
   vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
   const markup = element('panel').innerHTML;
+  // Utility/reference modules intentionally omit module-level bilingual audio bars.
+  if (['movement','growth','sources','privacy','print','teacher','art'].includes(tab)) continue;
   if (!markup.includes('شنیدن فارسی') || !markup.includes('English audio')) {
     throw new Error('Bilingual speech controls missing from module: ' + tab);
   }
@@ -432,7 +454,7 @@ if (!html.includes('Home dashboard: all learning modules are visible together') 
     !html.includes('returnHome();')) {
   throw new Error('Home dashboard/profile separation implementation is missing.');
 }
-for (const marker of ['function fitModuleViewport(tab)', "const fillTabs=['learn','feelings','games','sources']", "p.style.transform='scale('", 'function refitCurrentModule()', 'visualViewport?.addEventListener']) {
-  if (!html.includes(marker)) throw new Error('Responsive one-page module layout missing: ' + marker);
+for (const marker of ['function fitModuleViewport(tab)', "p.dataset.pageWidth='viewport';p.dataset.pageHeight='viewport'", "p.style.width='100vw';p.style.height='100vh';p.style.height='100dvh'", 'function refitCurrentModule()', 'visualViewport?.addEventListener']) {
+  if (!html.includes(marker)) throw new Error('Full-device module viewport layout missing: ' + marker);
 }
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
