@@ -50,6 +50,7 @@ if (!/applyFamilyPhotoStyle\(style\)/.test(html)) throw new Error('Family photo 
 
 if (!html.includes("arr=arr.filter((item,index)=>index%5===age)")) throw new Error('Stories must be separated into distinct age-band pools.');
 if (!html.includes('window.alphabetIndex') || !html.includes('حرف بعدی →') || !html.includes("item[2].slice(0,visibleExamples)")) throw new Error('Alphabet lesson must show one letter at a time with age-adjusted examples.');
+if (!speechService.includes('request.charSequenceText?.toString() ?: request.text.orEmpty()') || !speechService.includes('if (!stopped.get() && !emittedAudio)') || !speechService.includes('val chunkLimit = (maxChunk.coerceAtLeast(2) and -2)')) throw new Error('Offline speech must accept legacy text requests, reject silent synthesis, and stream aligned PCM chunks.');
 if (!speechService.includes('Do not load the three ONNX sessions') || !speechService.includes('Log.e("TinyAvaTtsService", "Offline synthesis failed')) throw new Error('Offline speech must lazy-load models and report synthesis failures.');
 for (const hook of ['onLoadLanguage', 'onLoadVoice']) {
   const match = speechService.match(new RegExp('override fun ' + hook + '[\\s\\S]*?\\n    }'));
