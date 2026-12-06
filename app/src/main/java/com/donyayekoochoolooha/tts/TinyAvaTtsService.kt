@@ -114,7 +114,9 @@ class TinyAvaTtsService : TextToSpeechService() {
         if (request == null || callback == null) return
         stopped.set(false)
 
-        val rawChars = request.charSequenceText?.toString() ?: request.text.orEmpty()
+        // SynthesisRequest.getCharSequenceText() is API 24+; the app supports API 23.
+        // Use the API-23-safe text getter so older Android devices do not crash before synthesis.
+        val rawChars = request.text.orEmpty()
         val text = if (rawChars == "\u200c") rawChars else rawChars.trim()
         if (text.isEmpty()) {
             callback.start(TinyAvaEngine.SAMPLE_RATE, AudioFormat.ENCODING_PCM_16BIT, 1)
@@ -151,7 +153,11 @@ class TinyAvaTtsService : TextToSpeechService() {
             else -> LanguageSpanSplitter.Lang.FA
         }
 
-        callback.start(TinyAvaEngine.SAMPLE_RATE, AudioFormat.ENCODING_PCM_16BIT, 1)
+        if (callback.start(TinyAvaEngine.SAMPLE_RATE, AudioFormat.ENCODING_PCM_16BIT, 1) != TextToSpeech.SUCCESS) {
+            android.util.Log.e("TinyAvaTtsService", "SynthesisCallback.start rejected the audio stream")
+            callback.error()
+            return
+        }
         val maxChunk = callback.maxBufferSize.coerceAtLeast(4096)
 
         var emittedAudio = false
@@ -186,14 +192,20 @@ class TinyAvaTtsService : TextToSpeechService() {
                     if (len <= 0) break
                     val res = callback.audioAvailable(pcm, offset, len)
                     if (res != TextToSpeech.SUCCESS) {
-                        callback.done()
+                        if (stopped.get()) callback.done() else {
+                            android.util.Log.e("TinyAvaTtsService", "SynthesisCallback.audioAvailable rejected PCM chunk at offset=$offset")
+                            callback.error()
+                        }
                         return
                     }
                     offset += len
                 }
                 if (sentenceIndex < sentences.lastIndex && !stopped.get()) {
                     if (!streamAgeAdjustedPause(callback, ageBandPauseMs, maxChunk)) {
-                        callback.done()
+                        if (stopped.get()) callback.done() else {
+                            android.util.Log.e("TinyAvaTtsService", "SynthesisCallback rejected the age-adjusted pause")
+                            callback.error()
+                        }
                         return
                     }
                 }
