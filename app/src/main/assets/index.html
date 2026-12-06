@@ -31,27 +31,27 @@ label{font-weight:bold;font-size:.95rem}input,select{width:100%;font:inherit;bor
 #panel.module-modal .life-cycle-wheel{width:min(86vw,390px);margin:7px auto 10px}
 @media(max-height:700px){#panel.module-modal .pic{font-size:2rem;margin:2px auto}#panel.module-modal .activity{padding:6px 8px;margin:4px 0}#panel.module-modal p{line-height:1.42}}
 
-/* Fixed physical module canvas: 7 cm wide x 13 cm high on every module page. */
+/* Full-device module canvas: use the actual phone viewport, not a scaled 7 x 13 cm card. */
 #panel.module-modal{
- position:fixed;z-index:1002;left:50%;top:50%;right:auto;bottom:auto;
- width:7cm;height:13cm;min-width:7cm;min-height:13cm;max-width:none;max-height:none;
- box-sizing:border-box;overflow:hidden;transform:translate(-50%,-50%) scale(var(--module-page-scale,1));
- transform-origin:center center;padding:3.5mm 3mm;background:#fff;
- border:1.5px solid #d7e5ed;border-radius:4mm;display:flex;flex-direction:column;
- gap:1.5mm;overscroll-behavior:contain;
+ position:fixed;z-index:1002;inset:0;width:100vw;height:100vh;height:100dvh;
+ min-width:0;min-height:0;max-width:none;max-height:none;box-sizing:border-box;
+ overflow-x:hidden;overflow-y:auto;transform:none;transform-origin:top left;
+ padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
+ background:#fff;border:0;border-radius:0;display:flex;flex-direction:column;
+ gap:8px;overscroll-behavior:contain;
 }
-#panel.module-modal .module-modal-head{position:relative;top:auto;flex:0 0 auto;margin:0 0 1mm;padding:1mm 0 1.5mm;font-size:9pt}
-#panel.module-modal .module-page{box-sizing:border-box;flex:1 1 auto;min-height:0;width:100%;overflow:hidden}
-#panel.module-modal .module-page-nav{flex:0 0 auto;margin:1mm auto 0!important;padding:1mm!important;gap:2mm!important;font-size:9pt}
-#panel.module-modal .module-page-nav button{font-size:9pt;padding:1.2mm 2mm;margin:0}
-#panel.module-modal h2{font-size:13pt;line-height:1.3}
-#panel.module-modal h3{font-size:11pt;line-height:1.3}
-#panel.module-modal p,#panel.module-modal label{font-size:10pt;line-height:1.4}
-#panel.module-modal button,#panel.module-modal select,#panel.module-modal textarea{font-size:10pt}
-#panel.module-modal .pic{font-size:22pt;line-height:1.1}
-#panel.module-modal .activity{padding:1.5mm;margin:1mm 0}
-#panel.module-modal .actions,#panel.module-modal .toolbar{gap:1mm;margin:1mm auto}
-#panel.module-modal .actions button,#panel.module-modal .toolbar button{padding:1.2mm 2mm;font-size:9pt}
+#panel.module-modal .module-modal-head{position:sticky;top:0;z-index:5;flex:0 0 auto;margin:0 0 8px;padding:8px 0;font-size:1rem;background:#fff}
+#panel.module-modal .module-page{box-sizing:border-box;flex:1 1 auto;min-height:0;width:100%;overflow:visible}
+#panel.module-modal .module-page-nav{flex:0 0 auto;margin:10px auto 4px!important;padding:8px!important;gap:10px!important;font-size:1rem}
+#panel.module-modal .module-page-nav button{font-size:1rem;padding:8px 12px;margin:0}
+#panel.module-modal h2{font-size:clamp(1.25rem,4.8vw,1.8rem);line-height:1.35}
+#panel.module-modal h3{font-size:clamp(1.08rem,4vw,1.4rem);line-height:1.4}
+#panel.module-modal p,#panel.module-modal label{font-size:1rem;line-height:1.6}
+#panel.module-modal button,#panel.module-modal select,#panel.module-modal textarea{font-size:1rem}
+#panel.module-modal .pic{font-size:clamp(2.4rem,10vw,4rem);line-height:1.15}
+#panel.module-modal .activity{padding:10px 12px;margin:8px 0}
+#panel.module-modal .actions,#panel.module-modal .toolbar{gap:8px;margin:8px auto}
+#panel.module-modal .actions button,#panel.module-modal .toolbar button{padding:8px 12px;font-size:1rem}
 body.module-modal-open{overflow:hidden}
 body.module-modal-open:before{content:"";position:fixed;inset:0;background:rgba(20,43,59,.68);z-index:1001}
 .module-modal-head{position:sticky;top:-18px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
@@ -1064,15 +1064,13 @@ function paginateModuleContent(panel,tab){
 }
 function fitModuleViewport(tab){
  const p=$('panel');if(!p||!p.classList.contains('module-modal'))return;
- const vv=window.visualViewport;
- const vw=vv?.width||window.innerWidth,vh=vv?.height||window.innerHeight;
- const cssPxPerCm=96/2.54,baseW=7*cssPxPerCm,baseH=13*cssPxPerCm;
- const scale=Math.min(1,(vw-16)/baseW,(vh-24)/baseH);
- p.style.setProperty('--module-page-scale',String(Math.max(.72,scale)));
- p.dataset.pageWidthCm='7';p.dataset.pageHeightCm='13';
- p.style.left='50%';p.style.top='50%';p.style.right='auto';p.style.bottom='auto';
- p.style.transform='translate(-50%,-50%) scale(var(--module-page-scale))';
- p.style.width='7cm';p.style.height='13cm';p.style.maxHeight='none';p.style.overflow='hidden';
+ // Fill the available device screen. Keep the content's natural font sizes and
+ // allow vertical overflow only as a safety net; paginated modules retain next/previous controls.
+ p.dataset.pageWidth='viewport';p.dataset.pageHeight='viewport';
+ p.style.left='0';p.style.top='0';p.style.right='0';p.style.bottom='0';
+ p.style.width='100vw';p.style.height='100vh';p.style.height='100dvh';
+ p.style.minWidth='0';p.style.minHeight='0';p.style.maxWidth='none';p.style.maxHeight='none';
+ p.style.transform='none';p.style.overflowX='hidden';p.style.overflowY='auto';
 }
 function refitCurrentModule(){
  if(currentModule&&$('panel')?.classList.contains('module-modal'))fitModuleViewport(currentModule);
