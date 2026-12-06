@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="برنامه آموزشی و بازی‌محور دوزبانه برای کودکان ۱ تا ۶ سال؛ با ذخیره‌سازی محلی و قابلیت استفاده آفلاین.">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="دنیای کوچولوها؛ همراه خانواده در یادگیری، پرورش مهارت‌ها و رشد کودک ۱ تا ۶ سال با فعالیت‌های آموزشی و بازی‌محور دوزبانه و ذخیره‌سازی محلی.">
 <title>دنیای کوچولوها | نسخه ۱.۳.۱</title>
 <style>
 :root{--ink:#29475b;--blue:#dff3ff;--cream:#fff8e9;--green:#e8f5e8;--line:#d7e5ed;--accent:#4587a8}
@@ -31,6 +31,27 @@ label{font-weight:bold;font-size:.95rem}input,select{width:100%;font:inherit;bor
 #panel.module-modal .life-cycle-wheel{width:min(86vw,390px);margin:7px auto 10px}
 @media(max-height:700px){#panel.module-modal .pic{font-size:2rem;margin:2px auto}#panel.module-modal .activity{padding:6px 8px;margin:4px 0}#panel.module-modal p{line-height:1.42}}
 
+/* Fixed physical module canvas: 7 cm wide x 13 cm high on every module page. */
+#panel.module-modal{
+ position:fixed;z-index:1002;left:50%;top:50%;right:auto;bottom:auto;
+ width:7cm;height:13cm;min-width:7cm;min-height:13cm;max-width:none;max-height:none;
+ box-sizing:border-box;overflow:hidden;transform:translate(-50%,-50%) scale(var(--module-page-scale,1));
+ transform-origin:center center;padding:3.5mm 3mm;background:#fff;
+ border:1.5px solid #d7e5ed;border-radius:4mm;display:flex;flex-direction:column;
+ gap:1.5mm;overscroll-behavior:contain;
+}
+#panel.module-modal .module-modal-head{position:relative;top:auto;flex:0 0 auto;margin:0 0 1mm;padding:1mm 0 1.5mm;font-size:9pt}
+#panel.module-modal .module-page{box-sizing:border-box;flex:1 1 auto;min-height:0;width:100%;overflow:hidden}
+#panel.module-modal .module-page-nav{flex:0 0 auto;margin:1mm auto 0!important;padding:1mm!important;gap:2mm!important;font-size:9pt}
+#panel.module-modal .module-page-nav button{font-size:9pt;padding:1.2mm 2mm;margin:0}
+#panel.module-modal h2{font-size:13pt;line-height:1.3}
+#panel.module-modal h3{font-size:11pt;line-height:1.3}
+#panel.module-modal p,#panel.module-modal label{font-size:10pt;line-height:1.4}
+#panel.module-modal button,#panel.module-modal select,#panel.module-modal textarea{font-size:10pt}
+#panel.module-modal .pic{font-size:22pt;line-height:1.1}
+#panel.module-modal .activity{padding:1.5mm;margin:1mm 0}
+#panel.module-modal .actions,#panel.module-modal .toolbar{gap:1mm;margin:1mm auto}
+#panel.module-modal .actions button,#panel.module-modal .toolbar button{padding:1.2mm 2mm;font-size:9pt}
 body.module-modal-open{overflow:hidden}
 body.module-modal-open:before{content:"";position:fixed;inset:0;background:rgba(20,43,59,.68);z-index:1001}
 .module-modal-head{position:sticky;top:-18px;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;padding:6px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px}
@@ -134,7 +155,7 @@ nav button:focus-visible{outline:3px solid #78b8d5;outline-offset:2px}
  <div class="setting-row"><button type="button" class="primary" onclick="saveAppSettings()">ذخیره تنظیمات</button></div>
  <p class="muted">تنظیمات فقط روی همین دستگاه ذخیره می‌شوند.</p>
 </aside><main>
-<header><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap"><div><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.3.1</p></div><button class="settings-tab noPrint" type="button" onclick="toggleSettings()" aria-label="تنظیمات و پروفایل">⚙ تنظیمات و پروفایل</button></div></header>
+<header><div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap"><div><h1>🌈 دنیای کوچولوها</h1><p>Little Ones’ World · Version 1.3.1</p><p class="brand-tagline" style="direction:rtl;font-size:1rem;font-weight:700;color:#43836c;margin:7px 0 0">با عشق یاد بگیر، با شادی رشد کن! 🌱</p><p style="font-size:.88rem;color:#58788a;margin:3px 0 0">همراه خانواده در مسیر یادگیری، پرورش مهارت‌ها و رشد کودک ۱ تا ۶ سال</p></div><button class="settings-tab noPrint" type="button" onclick="toggleSettings()" aria-label="تنظیمات و پروفایل">⚙ تنظیمات و پروفایل</button></div></header>
 <section class="noPrint" id="deviceTools" style="text-align:center">
  <div><b>آماده‌سازی روی گوشی</b></div>
  <button id="installApp" class="primary" type="button" hidden>📲 نصب دنیای کوچولوها</button>
@@ -787,6 +808,36 @@ function closeModuleView(){document.body.classList.remove('module-modal-open');$
 function returnHome(){closeModuleView();$('panel').innerHTML='';currentModule='';}
 window.closeModuleView=closeModuleView;
 let initialPageLoad=true;
+const moduleObservationConfig={
+ mission:{label:'مأموریت امروز',domain:8},feelings:{label:'احساسات',domain:5},learn:{label:'آموزش',domain:1},
+ stories:{label:'قصه',domain:0},story:{label:'قصه',domain:0},opposites:{label:'متضادها',domain:1},
+ grow:{label:'چرخه رشد',domain:1},hygiene:{label:'بهداشت',domain:6},hygienePrint:{label:'کاربرگ بهداشت',domain:6},independence:{label:'من خودم می‌توانم',domain:6},
+ songs:{label:'شعر و سرود',domain:0},teacher:{label:'راهنمای مربی',domain:4},science:{label:'علوم',domain:1},
+ math:{label:'ریاضی',domain:1},language:{label:'زبان',domain:0},alphabet:{label:'الفبا و صداها',domain:0},
+ movement:{label:'حرکت',domain:2},social:{label:'مهارت اجتماعی',domain:4},safety:{label:'ایمنی',domain:9},
+ art:{label:'هنر و خلاقیت',domain:7},games:{label:'بازی و سرگرمی',domain:8}
+};
+const growthDomainNames=['زبان و گفتار','شناخت و تفکر','مهارت‌های حرکتی درشت','مهارت‌های حرکتی ظریف','رشد اجتماعی و تعامل','شناخت و تنظیم احساسات','استقلال و خودمراقبتی','خلاقیت و بازی نمادین','توجه و حل مسئله','مهارت‌های روزمره'];
+function moduleObservationMarkup(tab){
+ const cfg=moduleObservationConfig[tab];if(!cfg)return '';
+ const options=growthDomainNames.map((name,i)=>'<option value="'+i+'" '+(i===cfg.domain?'selected':'')+'>'+name+'</option>').join('');
+ return '<section class="card" data-module-observation="true" style="border:2px solid #cfe7dc;background:#f8fffb;margin-top:18px"><h3>🌱 ثبت مشاهده در کارنامه رشد</h3><p>اگر رفتار یا مهارتی را در این فعالیت واقعاً مشاهده کرده‌اید، والد یا مربی می‌تواند آن را در پرونده همین کودک ثبت کند. صرف بازکردن ماژول یا انجام بازی، به‌تنهایی نشانه یادگیری نیست.</p><div class="growth-form"><label>حوزه رشد<select id="moduleObservationDomain">'+options+'</select></label><label>سطح مشاهده<select id="moduleObservationLevel"><option value="1">۱ · با همراهی نزدیک یا کمک زیاد</option><option value="2">۲ · با راهنمایی و یادآوری</option><option value="3">۳ · اغلب مستقل</option><option value="4">۴ · مستقل در موقعیت‌های متنوع</option></select></label><label>یادداشت والد یا مربی (اختیاری)<textarea id="moduleObservationNote" rows="2" maxlength="1000" placeholder="نمونه واقعی رفتار کودک را بنویسید..."></textarea></label><label style="display:flex;align-items:flex-start;gap:8px;font-weight:normal"><input id="moduleObservationConsent" type="checkbox" style="width:auto;margin-top:6px"> من والد یا مربی هستم و این مشاهده را شخصاً تأیید می‌کنم.</label><button type="button" class="primary" onclick="saveModuleObservation('+JSON.stringify(tab)+')">ثبت مشاهده تأییدشده</button></div><p class="report-note">این ثبت آموزشی و مشاهده‌ای است؛ امتیاز آزمون، تشخیص یا مقایسه با کودکان دیگر نیست. داده‌ها فقط روی همین دستگاه ذخیره می‌شوند.</p></section>';
+}
+window.saveModuleObservation=function(tab){
+ const cfg=moduleObservationConfig[tab],domainEl=$('moduleObservationDomain'),levelEl=$('moduleObservationLevel'),noteEl=$('moduleObservationNote'),consent=$('moduleObservationConsent');
+ if(!cfg||!domainEl||!levelEl||!consent||!consent.checked){alert('برای ثبت، تأیید والد یا مربی را فعال کنید.');return;}
+ const domain=Number(domainEl.value),level=Number(levelEl.value),now=new Date(),date=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0');
+ if(!Number.isInteger(domain)||domain<0||domain>=growthDomainNames.length||!Number.isInteger(level)||level<1||level>4){alert('حوزه و سطح مشاهده معتبر نیست.');return;}
+ const note=(noteEl?.value||'').trim().slice(0,1000);
+ if(!window.confirm('آیا تأیید می‌کنید این رفتار را در کودک مشاهده کرده‌اید و می‌خواهید در کارنامه رشد ثبت شود؟'))return;
+ const profile=activeProfile(),key='littleWorldGrowth_'+((profile&&profile.growthKey)||activeChildId||child);
+ const rec={id:'module-'+Date.now().toString(36),period:date.slice(0,7),domain,indicator:cfg.label+' · مشاهده از ماژول '+cfg.label,level,date,note,module:tab,moduleLabel:cfg.label,source:'module-confirmed',confirmedBy:'parent-or-educator'};
+ let records=[];try{records=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(records))throw new Error('invalid growth data');records.push(rec);localStorage.setItem(key,JSON.stringify(records));}
+ catch(e){alert('ذخیره مشاهده ممکن نشد؛ فضای ذخیره‌سازی دستگاه یا پرونده رشد را بررسی کنید.');return;}
+ if(noteEl)noteEl.value='';consent.checked=false;
+ playModuleSound();
+ alert('مشاهده با تأیید شما در کارنامه رشد ثبت شد.');
+};
 function finishModuleView(tab){
  if(initialPageLoad)return;
  playModuleSound();
@@ -795,6 +846,7 @@ function finishModuleView(tab){
  const labels={mission:'ماموریت امروز',feelings:'احساسات',learn:'آموزش',stories:'قصه',story:'قصه',opposites:'متضادها',grow:'چرخه رشد',hygiene:'بهداشت',songs:'شعر و سرود',print:'کاربرگ',teacher:'راهنمای مربی',science:'علوم',math:'ریاضی',language:'زبان',movement:'حرکت',social:'مهارت اجتماعی',safety:'ایمنی',art:'هنر و خلاقیت',independence:'من خودم می‌تونم',growth:'کارنامه رشد',games:'بازی و سرگرمی',sources:'منابع',privacy:'حریم خصوصی',alphabet:'الفبا و صداها',hygienePrint:'کاربرگ بهداشت'};
  const englishLabels={mission:'Daily mission',feelings:'Feelings',learn:'Learning',stories:'Stories',story:'Stories',opposites:'Opposites',grow:'Life cycles',hygiene:'Hygiene',songs:'Songs',print:'Worksheets',teacher:'Teacher guide',science:'Science',math:'Math',language:'Language',movement:'Movement',social:'Social skills',safety:'Safety',art:'Art and creativity',independence:'Independence',growth:'Growth record',games:'Games',sources:'Learning resources',privacy:'Privacy',alphabet:'Alphabet and sounds',hygienePrint:'Hygiene worksheet'};
  const label=labels[tab]||'ماژول آموزشی';
+ const observationMarkup=moduleObservationMarkup(tab);if(observationMarkup&&!String(p.innerHTML).includes('data-module-observation'))p.innerHTML+=observationMarkup;
  // Remove only the injected module-level audio bars; item-specific pronunciation controls remain intact.
  const silentModules=new Set(['movement','growth','sources','privacy','print','hygienePrint','teacher','art']);
  if(silentModules.has(tab)){
@@ -871,24 +923,15 @@ function paginateModuleContent(panel,tab){
 }
 function fitModuleViewport(tab){
  const p=$('panel');if(!p||!p.classList.contains('module-modal'))return;
- const fillTabs=['learn','feelings','games','sources'];
- p.dataset.fillScreen=fillTabs.includes(tab)?'true':'false';
- p.style.transform='none';p.style.transformOrigin='top center';p.style.maxHeight='none';p.style.overflow='visible';
- p.style.minHeight=fillTabs.includes(tab)?'calc(100dvh - 16px)':'0';
- p.style.display=fillTabs.includes(tab)?'flex':'block';
- p.style.flexDirection='column';p.style.justifyContent=fillTabs.includes(tab)?'space-evenly':'initial';
- p.style.gap=fillTabs.includes(tab)?'clamp(8px,2vh,20px)':'';
- requestAnimationFrame(()=>requestAnimationFrame(()=>{
-  if(!p.isConnected||!p.classList.contains('module-modal'))return;
-  const viewportHeight=window.visualViewport?.height||window.innerHeight;
-  const available=Math.max(220,viewportHeight-(parseFloat(getComputedStyle(p).top)||8)-12);
-  const natural=Math.max(p.scrollHeight,p.getBoundingClientRect().height);
-  const scale=Math.min(1,available/natural);
-  const fitted=Math.max(.38,scale);
-  p.dataset.fitScale=fitted.toFixed(3);
-  p.style.transform='scale('+fitted.toFixed(3)+')';
-  p.style.overflow='visible';
- }));
+ const vv=window.visualViewport;
+ const vw=vv?.width||window.innerWidth,vh=vv?.height||window.innerHeight;
+ const cssPxPerCm=96/2.54,baseW=7*cssPxPerCm,baseH=13*cssPxPerCm;
+ const scale=Math.min(1,(vw-16)/baseW,(vh-24)/baseH);
+ p.style.setProperty('--module-page-scale',String(Math.max(.72,scale)));
+ p.dataset.pageWidthCm='7';p.dataset.pageHeightCm='13';
+ p.style.left='50%';p.style.top='50%';p.style.right='auto';p.style.bottom='auto';
+ p.style.transform='translate(-50%,-50%) scale(var(--module-page-scale))';
+ p.style.width='7cm';p.style.height='13cm';p.style.maxHeight='none';p.style.overflow='hidden';
 }
 function refitCurrentModule(){
  if(currentModule&&$('panel')?.classList.contains('module-modal'))fitModuleViewport(currentModule);

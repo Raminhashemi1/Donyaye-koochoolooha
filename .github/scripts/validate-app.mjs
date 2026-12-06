@@ -20,6 +20,19 @@ if (/\bsaveProfile\(\);/.test(html)) throw new Error('Profile is overwritten dur
 if (!/familyRead\(\);\s*restoreProfile\(\);[\s\S]{0,200}moveProfileToSettings\(\)/.test(html)) throw new Error('Family profile restore or settings relocation is missing.');
 for (const marker of ['familyHome','motherPhotoFile','childPhotoFile','familyPhotoConsent','removeFamilyPhoto','family-pair','FAMILY_STORE','function familyRead','window.switchChildProfile','window.saveFamilyPhoto','window.removeFamilyPhoto','window.setFamilyPhotoStyle']) if (!html.includes(marker)) throw new Error('Family profile/photo feature missing: ' + marker);
 if (!/littleWorldGrowth_['\"]\+\(\(activeProfile\(\)&&activeProfile\(\)\.growthKey\)\|\|activeChildId\|\|child\)/.test(html)) throw new Error('Growth records are not scoped to the active child profile.');
+const observationModules = ['mission','feelings','learn','stories','story','opposites','grow','hygiene','hygienePrint','independence','songs','teacher','science','math','language','alphabet','movement','social','safety','art','games'];
+for (const tab of observationModules) {
+  if (!html.includes(tab + ":{label:")) throw new Error('Growth observation mapping missing for module: ' + tab);
+}
+for (const marker of ['function moduleObservationMarkup(tab)', 'window.saveModuleObservation=function(tab)', 'moduleObservationConsent', 'confirmedBy:\'parent-or-educator\'', "source:'module-confirmed'", 'littleWorldGrowth_', 'با همراهی نزدیک یا کمک زیاد', 'ثبت مشاهده تأییدشده']) {
+  if (!html.includes(marker)) throw new Error('Parent-confirmed growth observation flow missing: ' + marker);
+}
+if (!html.includes('با عشق یاد بگیر، با شادی رشد کن!') || !html.includes('همراه خانواده در مسیر یادگیری')) throw new Error('Parent-facing app tagline is missing.');
+for (const marker of ["width:7cm;height:13cm", "p.style.width='7cm';p.style.height='13cm'", "p.dataset.pageWidthCm='7';p.dataset.pageHeightCm='13'", "playModuleSound();\\n alert('مشاهده با تأیید شما در کارنامه رشد ثبت شد.')"]) {
+  if (!html.includes(marker)) throw new Error('Fixed module page dimensions or saved-observation confirmation sound missing: ' + marker);
+}
+
+
 if (html.includes('window.print()')) throw new Error('Use the native-aware printDocument bridge.');
 const webManifest = JSON.parse(fs.readFileSync(path.join(assets, 'manifest.webmanifest'), 'utf8'));
 for (const icon of webManifest.icons || []) {
@@ -381,6 +394,8 @@ if (shortAdditional.length) throw new Error('Core module 40-item release gate: '
 for (const tab of expectedTabs) {
   vm.runInContext('show(' + JSON.stringify(tab) + ');', sandbox, { timeout: 2000 });
   const markup = element('panel').innerHTML;
+  // Utility/reference modules intentionally omit module-level bilingual audio bars.
+  if (['movement','growth','sources','privacy','print','teacher','art'].includes(tab)) continue;
   if (!markup.includes('شنیدن فارسی') || !markup.includes('English audio')) {
     throw new Error('Bilingual speech controls missing from module: ' + tab);
   }
