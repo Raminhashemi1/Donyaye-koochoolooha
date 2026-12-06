@@ -808,14 +808,15 @@ function paginateModuleContent(panel,tab){
  if(!panel||panel.dataset.paginationReady==='true')return;
  panel.dataset.paginationReady='true';
  const forbidden='.module-audio-controls,.module-modal-head,.module-page-nav,.card,.activity,.toolbar,.quiz-card,.game-card,[data-no-paginate="true"]';
- const candidates=[...panel.querySelectorAll('div,section,article,ul,ol,main')].filter(el=>{
-  if(el.closest(forbidden))return false;
-  const count=[...el.children].filter(child=>!child.classList.contains('module-page-nav')).length;
+ const queried=panel.querySelectorAll?panel.querySelectorAll('div,section,article,ul,ol,main'):[];
+ const candidates=Array.from(queried||[]).filter(el=>{
+  if(el.closest&&el.closest(forbidden))return false;
+  const count=Array.from(el.children||[]).filter(child=>!child.classList?.contains('module-page-nav')).length;
   return count>=5;
  });
  if(!candidates.length)return;
  candidates.sort((a,b)=>b.children.length-a.children.length);
- const target=candidates[0],nodes=[...target.childNodes],elementCount=nodes.filter(n=>n.nodeType===1).length;
+ const target=candidates[0],nodes=Array.from(target.childNodes||[]),elementCount=nodes.filter(n=>n.nodeType===1).length;
  if(elementCount<5)return;
  const pageSize=3,pages=[];
  let current=[],count=0;
@@ -843,7 +844,7 @@ function paginateModuleContent(panel,tab){
  nav.innerHTML='<button type="button" class="secondary" data-page-prev disabled>صفحه قبل</button><span data-page-status aria-live="polite"></span><button type="button" class="primary" data-page-next>صفحه بعد</button>';
  target.parentNode.insertBefore(nav,target.nextSibling);
  let active=0;
- const pageNodes=[...target.querySelectorAll(':scope > .module-page')];
+ const pageNodes=Array.from(target.querySelectorAll?target.querySelectorAll(':scope > .module-page'):[]);
  const prev=nav.querySelector('[data-page-prev]'),next=nav.querySelector('[data-page-next]'),status=nav.querySelector('[data-page-status]');
  function renderPage(){
   pageNodes.forEach((page,index)=>{page.style.display=index===active?'block':'none';page.setAttribute('aria-hidden',index===active?'false':'true');});
