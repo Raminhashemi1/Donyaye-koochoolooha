@@ -420,7 +420,7 @@ if (!html.includes('Home dashboard: all learning modules are visible together') 
     !html.includes('returnHome();')) {
   throw new Error('Home dashboard/profile separation implementation is missing.');
 }
-for (const marker of ['function fitModuleViewport(tab)', "const fillTabs=['learn','feelings','games','sources']", "p.style.transform='scale('"]) {
+for (const marker of ['function fitModuleViewport(tab)', "const fillTabs=['learn','feelings','games','sources']", "p.style.transform='scale('", 'function refitCurrentModule()', "window.visualViewport?.addEventListener('resize',refitCurrentModule") {
   if (!html.includes(marker)) throw new Error('Responsive one-page module layout missing: ' + marker);
 }
 console.log('Validation passed: ' + expectedTabs.length + ' tabs x 5 age bands; HTML/JS, PWA assets, and Android bridges checked.');
