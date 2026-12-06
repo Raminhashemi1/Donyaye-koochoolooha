@@ -28,6 +28,13 @@ for (const marker of ['function moduleObservationMarkup(tab)', 'window.saveModul
   if (!html.includes(marker)) throw new Error('Parent-confirmed growth observation flow missing: ' + marker);
 }
 if (!html.includes('با عشق یاد بگیر، با شادی رشد کن!') || !html.includes('همراه خانواده در مسیر یادگیری')) throw new Error('Parent-facing app tagline is missing.');
+for (const marker of ['const ageSpecificModuleGuidance=', 'function ageSpecificGuidanceMarkup(tab)', 'data-age-specific-guidance', "if(tab==='learn')", "if(tab==='songs')", "if(tab==='math')"]) {
+  if (!html.includes(marker)) throw new Error('Age-specific module content layer missing: ' + marker);
+}
+for (const moduleName of ['learn','feelings','stories','opposites','grow','hygiene','independence','songs','science','math','language','alphabet','movement','social','safety','art','games','mission']) {
+  if (!html.includes(moduleName + ':[')) throw new Error('Age-specific guidance missing for module: ' + moduleName);
+}
+
 for (const marker of ["width:7cm;height:13cm", "p.style.width='7cm';p.style.height='13cm'", "p.dataset.pageWidthCm='7';p.dataset.pageHeightCm='13'", "playModuleSound();\\n alert('مشاهده با تأیید شما در کارنامه رشد ثبت شد.')"]) {
   if (!html.includes(marker)) throw new Error('Fixed module page dimensions or saved-observation confirmation sound missing: ' + marker);
 }
